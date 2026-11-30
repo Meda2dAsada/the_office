@@ -1,3 +1,4 @@
+import InterfazRodrigotucambiatodoesto.VentanaSimulador;
 import base.Client;
 import base.ClientType;
 import javax.swing.SwingUtilities;

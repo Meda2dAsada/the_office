@@ -1,3 +1,5 @@
+package InterfazRodrigotucambiatodoesto;
+
 import base.Client;
 import simulacion.*;
 import javax.swing.*;
@@ -57,10 +59,11 @@ public class VentanaSimulador extends JFrame {
                 actualizarTableros();
 
                 resumen.setText(
-                        "  Rojo: recepcionistas | Azul: clientes"
+                        "  Rojo: recepcionistas | Azul: clientes | Verde: vendedores | Morado: supervisores | Naranja: administradores"
                                 + " | Solicitudes registradas: "
                                 + simulacion.getRecepcion().getDatos()[3]
-                                + " / " + simulacion.getParametros().getClientes());
+                                + " / " + simulacion.getParametros().getClientes()
+                                + " | " + simulacion.getMensaje());
             }
         });
 
@@ -81,7 +84,7 @@ public class VentanaSimulador extends JFrame {
 
         actualizarBotones();
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(1200, 720);
         setMinimumSize(new Dimension(1000, 580));
         setLocationRelativeTo(null);

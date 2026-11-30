@@ -1,4 +1,4 @@
-package simulacion;
+package agentes;
 
 import base.Agent;
 import base.Sprite;
@@ -46,8 +46,7 @@ public abstract class AgenteOficina extends Agent {
     public Point getPosicion() {
         Sprite sprite = getSprite();
         synchronized (sprite) {
-            return new Point(
-                    Math.round(sprite.x), Math.round(sprite.y));
+            return new Point(Math.round(sprite.x), Math.round(sprite.y));
         }
     }
 

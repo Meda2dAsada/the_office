@@ -32,10 +32,17 @@ public class ClientManager extends Thread {
             String mensaje;
             while ((mensaje = input.readLine()) != null) {
                 if (tipo == ClientType.BIDIRECTIONAL) {
-                    update(mensaje);
+                    if (mensaje.startsWith("B4|") || mensaje.startsWith("B5|")
+                            || mensaje.startsWith("B6|")) {
+                        simulacion.BandejaPedidos.atender(mensaje, output);
+                    } else {
+                        update(mensaje);
+                    }
                 }
             }
 
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         } catch (IOException e) {
             System.out.println(
                     "Conexion finalizada: " + e.getMessage());

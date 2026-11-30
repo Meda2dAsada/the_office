@@ -34,7 +34,6 @@ public class Server {
                 //PrintWriter salida = new PrintWriter(clientSocket.getOutputStream(), true);
 
                 addClient(new ClientManager(clientSocket)); // redirije los clientes a su respectivo manager
-                Thread.sleep(1000);
             }
         }
         catch (Exception ignored) {}

@@ -1,3 +1,6 @@
+package InterfazRodrigotucambiatodoesto;
+
+import agentes.AgenteOficina;
 import simulacion.*;
 import javax.swing.*;
 import java.awt.*;
@@ -6,7 +9,7 @@ import java.util.List;
 
 public class OficinaTheOffice extends JPanel {
     private static final int ANCHO = 1000;
-    private static final int ALTO = 500;
+    private static final int ALTO = 650;
     private List<AgenteOficina> agentes = Collections.emptyList();
     private boolean mostrarCuadricula;
 
@@ -55,18 +58,48 @@ public class OficinaTheOffice extends JPanel {
                 }
             }
 
+            dibujo.setColor(new Color(245, 248, 252));
+            dibujo.fillRect(30, 500, 930, 145);
+
+            dibujo.setColor(new Color(180, 190, 205));
+            dibujo.drawRect(30, 500, 930, 145);
+
+            dibujo.setColor(Color.DARK_GRAY);
+            dibujo.drawString("Zona de espera de resultados", 45, 520);
+
             for (AgenteOficina agente : agentes) {
                 if (!agente.isVisible()) continue;
 
                 Point posicion = agente.getPosicion();
+                Color color;
 
-                Color color = agente.getTipo().equals("Recepcionista") ? new Color(220, 55, 55) : new Color(40, 110, 230);
+                if (agente.getTipo().equals("Recepcionista")) {
+                    color = new Color(220, 55, 55);
+
+                } else if (agente.getTipo().equals("Vendedor")) {
+                    color = new Color(35, 150, 75);
+
+                } else if (agente.getTipo().equals("Supervisor")) {
+                    color = new Color(150, 75, 190);
+
+                } else if (agente.getTipo().equals("Administrador")) {
+                    color = new Color(230, 145, 35);
+
+                } else {
+                    color = new Color(40, 110, 230);
+                }
 
                 dibujo.setColor(color);
-                dibujo.fillOval(posicion.x - 12, posicion.y - 12, 24, 24);
+                dibujo.fillOval(
+                        posicion.x - 12,
+                        posicion.y - 12,
+                        24, 24);
 
                 dibujo.setColor(color.darker());
-                dibujo.drawOval(posicion.x - 12, posicion.y - 12, 24, 24);
+                dibujo.drawOval(
+                        posicion.x - 12,
+                        posicion.y - 12,
+                        24, 24);
             }
 
         } finally {

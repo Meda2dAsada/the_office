@@ -1,85 +1,175 @@
 package simulacion;
 
+import agentes.*;
+
+import java.io.IOException;
 import java.util.*;
 
 public class Simulacion {
     private final Parametros parametros;
     private final Recepcion recepcion;
+    private final BandejaSolicitudes bandeja;
+    private final BandejaRevision revision;
+    private final BandejaResultados resultados;
+    private final BandejaRemota[] bandejas;
+    private final Impresora impresora = new Impresora();
+    private final ZonaDescanso descanso;
     private final List<AgenteOficina> agentes = new ArrayList<>();
-    private volatile boolean activa;
+    private volatile boolean activa, cancelada;
     private boolean iniciada;
+    private volatile String mensaje = "Preparada";
 
-    public Simulacion(Parametros parametros) {
-        this.parametros = parametros;
-        recepcion = new Recepcion(parametros.getCapacidad(2));
+    public Simulacion(Parametros p) {
+        this(p, "localhost", 5000);
+    }
 
-        for (int i = 1; i <= parametros.getRecepcionistas(); i++) {
-            agentes.add(new Recepcionista(i, parametros, recepcion));
+    public Simulacion(Parametros p, String host, int puerto) {
+        parametros = p;
+        recepcion = new Recepcion(p.getCapacidad(2));
+        bandeja = new BandejaSolicitudes(host, puerto, p.getCapacidad(3));
+        revision = new BandejaRevision(host, puerto, p.getCapacidad(4));
+        resultados = new BandejaResultados(host, puerto, p.getCapacidad(5));
+        bandejas = new BandejaRemota[]{bandeja, revision, resultados};
+        descanso = new ZonaDescanso(p.getCapacidad(6));
+
+        for (int i = 1; i <= p.getRecepcionistas(); i++) {
+            agentes.add(new Recepcionista(i, p, recepcion, bandeja, descanso, this::fallar));
         }
 
-        for (int i = 1; i <= parametros.getClientes(); i++) {
-            agentes.add(new ClienteOficina(i, parametros, recepcion));
+        for (int i = 1; i <= p.getVendedores(); i++) {
+            agentes.add(new Vendedor(i, p, bandeja, revision, impresora, descanso, this::fallar));
+        }
+
+        for (int i = 1; i <= p.getSupervisores(); i++) {
+            agentes.add(new Supervisor(i, p, revision, resultados, descanso, this::fallar));
+        }
+
+        for (int i = 1; i <= p.getAdministradores(); i++) {
+            agentes.add(new Administrador(i, p, resultados, impresora, descanso, this::fallar));
+        }
+
+        for (int i = 1; i <= p.getClientes(); i++) {
+            agentes.add(new ClienteOficina(i, p, recepcion, resultados, this::fallar));
         }
     }
 
-    public void iniciar() {
-        if (iniciada) {
-            throw new IllegalStateException("Esta simulacion ya fue iniciada");
-        }
-
+    public synchronized void iniciar() {
+        if (iniciada) return;
         iniciada = true;
         activa = true;
-
-        for (AgenteOficina agente : agentes) {
-            agente.start();
-        }
-
-        Thread cierre = new Thread(this::esperarClientes, "Cierre-simulacion");
-
-        cierre.setDaemon(true);
-        cierre.start();
+        new Thread(this::ejecutar, "Control-simulacion").start();
     }
 
-    private void esperarClientes() {
+    private void ejecutar() {
         try {
-            for (AgenteOficina agente : agentes) {
-                if (agente instanceof ClienteOficina) {
-                    agente.join();
+            mensaje = "Conectando B4, B5 y B6 con el servidor";
+
+            for (BandejaRemota recurso : bandejas) {
+                recurso.abrir();
+            }
+
+            synchronized (this) {
+                if (!cancelada) {
+                    for (AgenteOficina agente : agentes) {
+                        agente.start();
+                    }
+                    mensaje = "En ejecucion";
                 }
             }
 
-            detener();
+            recepcion.esperarFinRecepcion(parametros.getClientes());
+            recepcion.cerrar();
 
-            for (AgenteOficina agente : agentes) {
-                agente.join();
+            esperar("Recepcionista");
+            if (!cancelada) bandeja.finalizarProduccion();
+
+            esperar("Vendedor");
+            if (!cancelada) revision.finalizarProduccion();
+
+            esperar("Supervisor");
+            if (!cancelada) resultados.finalizarProduccion();
+
+            esperar("Administrador");
+            esperar("Cliente");
+
+            if (!cancelada) {
+                mensaje = "Finalizada: todos los clientes recibieron su resultado";
             }
 
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        } catch (IOException | RuntimeException error) {
+            fallar("Error de simulacion: " + error.getMessage());
+
+        } catch (InterruptedException error) {
             detener();
+            Thread.currentThread().interrupt();
 
         } finally {
+            terminarHilos();
+
+            for (BandejaRemota recurso : bandejas) {
+                cerrar(recurso);
+            }
             activa = false;
         }
     }
 
-    public void detener() {
+    private void esperar(String tipo) throws InterruptedException {
         for (AgenteOficina agente : agentes) {
-            agente.interrupt();
+            if (agente.getTipo().equals(tipo)) agente.join();
         }
     }
 
-    public boolean isActiva() {
-        return activa;
+    private void terminarHilos() {
+        boolean interrumpido = Thread.interrupted();
+
+        for (AgenteOficina agente : agentes) {
+            while (agente.isAlive()) {
+                try {
+                    agente.join();
+                } catch (InterruptedException error) {
+                    interrumpido = true;
+                    detener();
+                }
+            }
+        }
+        if (interrumpido) Thread.currentThread().interrupt();
     }
 
-    public Parametros getParametros() {
-        return parametros;
+    private void cerrar(BandejaRemota recurso) {
+        try {
+            recurso.cerrar();
+        } catch (IOException error) {
+            if (!cancelada) {
+                mensaje = "Error al cerrar conexion: " + error.getMessage();
+            }
+        }
     }
 
-    public Recepcion getRecepcion() {
-        return recepcion;
+    private void fallar(String error) {
+        detener();
+        mensaje = error;
     }
+
+    public synchronized void detener() {
+        if (cancelada) return;
+
+        cancelada = true;
+        mensaje = "Simulacion detenida";
+        recepcion.cerrar();
+
+        for (AgenteOficina agente : agentes) agente.interrupt();
+        for (BandejaRemota recurso : bandejas) recurso.cancelar();
+    }
+
+    public Parametros getParametros() { return parametros; }
+    public Recepcion getRecepcion() { return recepcion; }
+    public BandejaSolicitudes getBandeja() { return bandeja; }
+    public BandejaRevision getRevision() { return revision; }
+    public BandejaResultados getResultados() { return resultados; }
+    public Impresora getImpresora() { return impresora; }
+    public ZonaDescanso getDescanso() { return descanso; }
+    public boolean isActiva() { return activa; }
+    public String getMensaje() { return mensaje; }
 
     public List<AgenteOficina> getAgentes() {
         return Collections.unmodifiableList(agentes);
