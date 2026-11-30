@@ -11,7 +11,7 @@ public class Parametros {
     };
 
     public static final String[] RECURSOS = {
-            "B1 Atencion", "B2 Impresora", "B3 Fila",
+            "B1 Clientes por puesto", "B2 Impresora", "B3 Fila",
             "B4 Solicitudes", "B5 Revision", "B6 Resultados", "B7 Descanso"
     };
 

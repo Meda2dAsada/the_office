@@ -73,15 +73,19 @@ public class VentanaRecursos extends JFrame {
         return cantidad;
     }
 
-    private void agregar(Parametros p, int indice, int ocupados, String unidad,
-                         int clientes, int recepcionistas, int vendedores,
-                         int supervisores, int administradores) {
+    private void agregar(Parametros p, int indice, int ocupados, String unidad, int clientes, int recepcionistas, int vendedores, int supervisores, int administradores) {
+        String nombre = Parametros.RECURSOS[indice];
+        int capacidad = p.getCapacidad(indice);
+        int maximo = Parametros.MAXIMOS[indice];
+
+        if (indice == 0) {
+            capacidad *= p.getRecepcionistas();
+            maximo *= p.getRecepcionistas();
+            nombre = "B1 Atencion (" + p.getRecepcionistas() + " puestos)";
+        }
 
         recursos.addRow(new Object[]{
-                Parametros.RECURSOS[indice],
-                p.getCapacidad(indice) + " / " + Parametros.MAXIMOS[indice],
-                ocupados, unidad, clientes, recepcionistas,
-                vendedores, supervisores, administradores
+                nombre, capacidad + " / " + maximo, ocupados, unidad, clientes, recepcionistas, vendedores, supervisores, administradores
         });
     }
 

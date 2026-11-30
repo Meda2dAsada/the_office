@@ -1,15 +1,16 @@
 package simulacion;
 
 import agentes.AgenteOficina;
-
+import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.Queue;
 
 public class Recepcion {
     private final Queue<Solicitud> fila = new LinkedList<>();
     private final Solicitud[] lugares;
-    private Solicitud puesto;
-    private int esperandoEntrada, registradas, clientesAtendidos;
+    private final Map<AgenteOficina, Solicitud> puestos = new HashMap<>();
+    private int esperandoEntrada, registradas;
     private boolean cerrada;
 
     public Recepcion(int capacidadFila) {
@@ -28,27 +29,22 @@ public class Recepcion {
 
     private void liberarLugar(Solicitud solicitud) {
         for (int i = 0; i < lugares.length; i++) {
-            if (lugares[i] == solicitud) {
-                lugares[i] = null;
-            }
+            if (lugares[i] == solicitud) lugares[i] = null;
         }
     }
 
-    public synchronized int entrar(
-            Solicitud solicitud, AgenteOficina cliente)
+    public synchronized int entrar(Solicitud solicitud, AgenteOficina cliente)
             throws InterruptedException {
-
-        while (lugarLibre() == -1) {
+        while (!cerrada && lugarLibre() == -1) {
             cliente.cambiarEstado("Esperar fuera: B3 llena");
             esperandoEntrada++;
-
             try {
                 wait();
             } finally {
                 esperandoEntrada--;
             }
         }
-
+        if (cerrada) throw new InterruptedException("Recepcion cerrada");
         int lugar = lugarLibre();
         lugares[lugar] = solicitud;
         fila.offer(solicitud);
@@ -61,37 +57,33 @@ public class Recepcion {
         notifyAll();
     }
 
-    public synchronized Solicitud siguiente(
-            AgenteOficina recepcionista) throws InterruptedException {
-
-        while (!cerrada && (puesto != null
-                || fila.isEmpty() || !fila.peek().estaEnFila())) {
-            recepcionista.cambiarEstado(puesto != null
+    public synchronized Solicitud siguiente(AgenteOficina recepcionista)
+            throws InterruptedException {
+        while (!cerrada && (puestos.containsKey(recepcionista) || fila.isEmpty() || !fila.peek().estaEnFila())) {
+            recepcionista.cambiarEstado(puestos.containsKey(recepcionista)
                     ? "Esperar B1 libre"
                     : "Esperar cliente en B3");
             wait();
         }
 
         if (cerrada) return null;
-
+        Solicitud solicitud = fila.poll();
+        puestos.put(recepcionista, solicitud);
+        liberarLugar(solicitud);
         recepcionista.cambiarEstado("Llamar al siguiente cliente: paso de B3 a B1");
-        puesto = fila.poll();
-        liberarLugar(puesto);
-        puesto.llamar(recepcionista.getPosicion());
+        solicitud.llamar(recepcionista.getPosicion());
         notifyAll();
-        return puesto;
+        return solicitud;
     }
 
     public synchronized void registrar(Solicitud solicitud) {
-        if (puesto == solicitud && solicitud.finalizar(true)) {
+        if (puestos.containsValue(solicitud) && solicitud.finalizar(true)) {
             registradas++;
         }
     }
 
     public synchronized void liberarPuesto(Solicitud solicitud) {
-        if (puesto == solicitud) {
-            puesto = null;
-        }
+        puestos.values().remove(solicitud);
         notifyAll();
     }
 
@@ -104,24 +96,9 @@ public class Recepcion {
     }
 
     public synchronized int[] getDatos() {
-        // Incluye las reservas de clientes que caminan hacia el recurso.
         return new int[]{
-                puesto != null ? 1 : 0,
-                fila.size(), esperandoEntrada, registradas
+                puestos.size(), fila.size(), esperandoEntrada, registradas
         };
-    }
-
-    public synchronized void avisarFinRecepcion() {
-        clientesAtendidos++;
-        notifyAll();
-    }
-
-    public synchronized void esperarFinRecepcion(int total)
-            throws InterruptedException {
-
-        while (clientesAtendidos < total && !cerrada) {
-            wait();
-        }
     }
 
     public synchronized void cerrar() {
