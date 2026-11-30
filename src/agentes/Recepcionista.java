@@ -33,6 +33,7 @@ public class Recepcionista extends AgenteOficina {
             pausar("Esperar hora de llegada", numero * parametros.getTiempo(3));
             mostrar(true);
             caminar(780, puestoY, "Caminar hacia recepcion");
+            confirmarLlegada();
             while (!isInterrupted()) {
                 Solicitud solicitud = recepcion.siguiente(this);
                 if (solicitud == null) break;

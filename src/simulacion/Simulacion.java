@@ -62,47 +62,63 @@ public class Simulacion {
 
     private void ejecutar() {
         try {
-            mensaje = "Conectando B4, B5 y B6 con el servidor";
+            mensaje = "Preparando la apertura de la oficina";
 
             for (BandejaRemota recurso : bandejas) {
                 recurso.abrir();
             }
 
             synchronized (this) {
-                if (!cancelada) {
-                    for (AgenteOficina agente : agentes) {
+                if (cancelada) return;
+                mensaje = "Abriendo: llegan los empleados";
+                for (AgenteOficina agente : agentes) {
+                    if (!(agente instanceof ClienteOficina)) {
                         agente.start();
                     }
-                    mensaje = "En ejecucion";
                 }
             }
 
-            recepcion.esperarFinRecepcion(parametros.getClientes());
+            for (AgenteOficina agente : agentes) {
+                if (!(agente instanceof ClienteOficina)) {
+                    boolean llego = agente.esperarLlegada();
+                    if (cancelada) return;
+                    if (!llego) {
+                        throw new IllegalStateException(agente.getName() + " no llego a su puesto");
+                    }
+                }
+            }
+
+            synchronized (this) {
+                if (cancelada) return;
+                mensaje = "Oficina abierta: comienza la llegada de clientes";
+                for (AgenteOficina agente : agentes) {
+                    if (agente instanceof ClienteOficina) {
+                        agente.start();
+                    }
+                }
+            }
+            esperar("Cliente");
+            if (cancelada) return;
+            mensaje = "Cerrando: todos los clientes recibieron su resultado";
             recepcion.cerrar();
 
-            esperar("Recepcionista");
-            if (!cancelada) bandeja.finalizarProduccion();
+            for (BandejaRemota recurso : bandejas) {
+                recurso.finalizarProduccion();
+            }
 
-            esperar("Vendedor");
-            if (!cancelada) revision.finalizarProduccion();
-
-            esperar("Supervisor");
-            if (!cancelada) resultados.finalizarProduccion();
-
-            esperar("Administrador");
-            esperar("Cliente");
+            for (AgenteOficina agente : agentes) {
+                agente.join();
+            }
 
             if (!cancelada) {
-                mensaje = "Finalizada: todos los clientes recibieron su resultado";
+                mensaje = "Jornada finalizada: la oficina esta vacia";
             }
 
         } catch (IOException | RuntimeException error) {
             fallar("Error de simulacion: " + error.getMessage());
-
         } catch (InterruptedException error) {
             detener();
             Thread.currentThread().interrupt();
-
         } finally {
             terminarHilos();
 

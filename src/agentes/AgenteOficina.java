@@ -8,6 +8,8 @@ public abstract class AgenteOficina extends Agent {
     private final String tipo;
     private volatile String estadoBpmn = "Creado";
     private volatile boolean visible;
+    private final Object llegada = new Object();
+    private boolean enPuesto, terminado;
 
     public AgenteOficina(String tipo, int numero, int identificador) {
         super(new Sprite(tipo + "-" + numero, 0, 0, 0, identificador));
@@ -50,6 +52,22 @@ public abstract class AgenteOficina extends Agent {
         }
     }
 
+    protected void confirmarLlegada() {
+        synchronized (llegada) {
+            enPuesto = true;
+            llegada.notifyAll();
+        }
+    }
+
+    public boolean esperarLlegada() throws InterruptedException {
+        synchronized (llegada) {
+            while (!enPuesto && !terminado) {
+                llegada.wait();
+            }
+            return enPuesto;
+        }
+    }
+
     protected void caminar(int x, int y, String estado)
             throws InterruptedException {
 
@@ -75,14 +93,17 @@ public abstract class AgenteOficina extends Agent {
     public final void work() {
         try {
             ejecutar();
-
             if (isInterrupted()) {
                 cambiarEstado("Detenido");
             }
-
         } catch (InterruptedException e) {
             cambiarEstado("Detenido");
             Thread.currentThread().interrupt();
+        } finally {
+            synchronized (llegada) {
+                terminado = true;
+                llegada.notifyAll();
+            }
         }
     }
 

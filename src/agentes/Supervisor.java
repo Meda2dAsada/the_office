@@ -35,7 +35,7 @@ public class Supervisor extends AgenteOficina {
             pausar("Esperar hora de llegada", numero * parametros.getTiempo(3));
             mostrar(true);
             caminar(900, puestoY, "Caminar hacia el escritorio");
-
+            confirmarLlegada();
             while (!isInterrupted()) {
                 Cotizacion cotizacion = revision.retirar(this);
                 if (cotizacion == null) break;

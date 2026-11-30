@@ -38,7 +38,7 @@ public class Administrador extends AgenteOficina {
             pausar("Esperar hora de llegada", numero * parametros.getTiempo(3));
             mostrar(true);
             caminar(350, puestoY, "Caminar hacia el escritorio");
-
+            confirmarLlegada();
             while (!isInterrupted()) {
                 ResultadoRevision resultado = resultados.retirar(this);
                 if (resultado == null) break;

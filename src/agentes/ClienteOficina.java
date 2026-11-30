@@ -63,7 +63,7 @@ public class ClienteOficina extends AgenteOficina {
 
     private boolean entregarSolicitud() throws InterruptedException {
         try {
-            int demora = parametros.getTiempo(3) + solicitud.getNumero() * parametros.getTiempo(0);
+            int demora = solicitud.getNumero() * parametros.getTiempo(0);
 
             pausar("Esperar llegada: " + solicitud.getTipoCliente(), demora);
             mostrar(true);
@@ -89,7 +89,6 @@ public class ClienteOficina extends AgenteOficina {
             return true;
         } finally {
             recepcion.retirar(solicitud);
-            recepcion.avisarFinRecepcion();
         }
     }
 }

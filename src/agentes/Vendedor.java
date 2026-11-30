@@ -31,12 +31,11 @@ public class Vendedor extends AgenteOficina {
     @Override
     protected void ejecutar() throws InterruptedException {
         int atendidos = 0;
-
         try {
             pausar("Esperar hora de llegada", numero * parametros.getTiempo(3));
             mostrar(true);
             caminar(580, puestoY, "Caminar hacia el escritorio");
-
+            confirmarLlegada();
             while (!isInterrupted()) {
                 Pedido pedido = solicitudes.retirar(this);
                 if (pedido == null) break;
