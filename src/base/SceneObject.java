@@ -1,6 +1,6 @@
 package base;
 
-public class SceneObject extends Thread {
+public class SceneObject {
     public static Server SERVER = null;
     private boolean needsRepaint;
     private Sprite sprite;
@@ -22,12 +22,7 @@ public class SceneObject extends Thread {
     private void setSprite(Sprite sprite) {this.sprite = sprite;}
     public Sprite getSprite() {return sprite;}
 
-    @Override
-    public synchronized void run() {
-        while(true) {
-            if(getNeedsRepaint()) updateRender();
-        }
-    }
+
 
     public boolean getNeedsRepaint() {return needsRepaint;}
     public void setNeedsRepaint(boolean needsRepaint) {this.needsRepaint = needsRepaint;}
