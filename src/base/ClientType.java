@@ -2,8 +2,8 @@ package base;
 
 public enum ClientType {
     //SPECIAL("special"),
-    DIRECTIONAL("directional"),
-    BIDIRECTIONAL("bidirectional");
+    DIRECTIONAL("directional"),     // solo recibe
+    BIDIRECTIONAL("bidirectional"); // recibe y envía
 
     private final String value;
 
@@ -11,6 +11,12 @@ public enum ClientType {
         this.value = value;
     }
 
+    /** Solo BIDIRECTIONAL puede enviar actualizaciones al servidor. */
+    public boolean canSend() {
+        return this == BIDIRECTIONAL;
+    }
+
+    @Override
     public String toString() {
         return this.value;
     }
@@ -23,5 +29,4 @@ public enum ClientType {
         }
         return null;
     }
-
 }
