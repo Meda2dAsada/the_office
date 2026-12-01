@@ -10,18 +10,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Conexión de una sede (OFFICE o STREET) con el servidor principal.
- *
- * Hilos:
- *   - hilo de conexión (connect()): conecta, lee mensajes y reconecta tras cada caída.
- *   - hilo escritor (uno por conexión, ver Connection): único que escribe en el socket.
- *   - hilos de los agentes: solo llaman a métodos no bloqueantes (beginTransfer, commit...)
- *     o esperan con wait() (awaitGlobalActive, awaitPrepared).
- *
- * Reconexión: el estado importante (READY y traslados sin terminar) se guarda aquí y se
- * reenvía al reconectar, de modo que nada se pierde en silencio. Todo es idempotente.
- */
 public class Client {
 
     private static final int CONNECT_TIMEOUT_MS = 3000;

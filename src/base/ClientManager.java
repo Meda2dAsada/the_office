@@ -5,11 +5,6 @@ import java.net.Socket;
 import java.net.SocketTimeoutException;
 import simulacion.BandejaPedidos;
 
-/**
- * Administra UNA conexión entrante de una sede en el servidor principal.
- * Hilo lector: handshake (HELLO|sede), validación de mensajes y entrega al servidor.
- * La escritura la hace el hilo escritor de la Connection (cola propia).
- */
 public class ClientManager extends Thread {
 
     private static final int HANDSHAKE_TIMEOUT_MS = 5000;

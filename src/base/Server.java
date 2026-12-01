@@ -11,23 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Servidor principal: coordina lo COMPARTIDO entre las dos simulaciones locales.
- * No tiene ventana ni escena propia; cada sede dibuja la suya.
- *
- * Responsabilidades:
- *  1. Estado global. La simulación global está ACTIVA solo si ambas sedes
- *     están conectadas y han anunciado READY. En cualquier otro caso cada sede
- *     es una simulación parcial independiente (WAITING).
- *  2. Traslado de agentes entre sedes (ver TransferRecord): preparar el destino
- *     sin activarlo, esperar confirmación, recibir la autorización del origen
- *     (que ya cerró su hilo) y ordenar la activación en el destino.
- *     Es idempotente por identificador de traslado: reintentar no crea otro agente.
- *
- * Sincronización: todo el estado vive bajo 'lock', y bajo él solo se hacen
- * operaciones no bloqueantes (mapas y send(), que únicamente encola).
- * La red real la hace el hilo escritor de cada conexión.
- */
 public class Server {
 
     private enum State { REQUESTED, PREPARED, COMMITTED, ACTIVATED, ABORTED }

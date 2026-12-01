@@ -83,6 +83,14 @@ public class ClienteCalle extends AgenteOficina {
     public boolean isPreparado() {
         return preparado;
     }
+    @Override
+    public String getEstadoBpmn() {
+        if (isTrasladado()) {
+            return "Traslado confirmado: continua en la oficina";
+        }
+
+        return super.getEstadoBpmn();
+    }
 
     public boolean isTrasladado() {
         return traslado != null

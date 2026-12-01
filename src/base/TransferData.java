@@ -4,11 +4,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Datos de un traslado de un agente entre sedes: SOLO datos para continuarlo
- * (identificador, perfil, solicitud, estado...), nunca el objeto Thread.
- * El contenido de 'payload' lo define la aplicación; la infraestructura solo lo transporta.
- */
 public final class TransferData {
 
     private final String transferId;

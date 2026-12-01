@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import agentes.AgenteOficina;
 import simulacion.*;
@@ -9,10 +9,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
-/**
- * Tablero del Inciso d): resumen de agentes creados, recursos activos B1-B7,
- * ocupacion, colas de espera por tipo de agente e indicadores de atencion.
- */
 public class VentanaRecursos extends JFrame {
     private final String[] tipos = {
             "Cliente", "Recepcionista", "Vendedor",
@@ -64,7 +60,6 @@ public class VentanaRecursos extends JFrame {
         norte.add(barraKpis, BorderLayout.SOUTH);
         add(norte, BorderLayout.NORTH);
 
-        // Panel central con ambas tablas bien proporcionadas
         JPanel centro = new JPanel(new BorderLayout(0, 10));
         centro.setBackground(TemaOficina.FONDO_APP);
         centro.setBorder(new EmptyBorder(10, 12, 8, 12));
@@ -77,7 +72,6 @@ public class VentanaRecursos extends JFrame {
         centro.add(panelRecursos, BorderLayout.CENTER);
         add(centro, BorderLayout.CENTER);
 
-        // Barra inferior con resumen completo y mensaje de simulacion
         JPanel pie = new JPanel(new BorderLayout());
         pie.setBackground(TemaOficina.SUPERFICIE);
         pie.setBorder(BorderFactory.createCompoundBorder(

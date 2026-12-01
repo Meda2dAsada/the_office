@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import agentes.AgenteOficina;
 import agentes.ClienteOficina;
@@ -16,10 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Tablero del Inciso f): actividad BPMN actual de cada agente en vivo, con filtro por tipo,
- * busqueda instantanea y consulta estilizada del comprobante o motivo de rechazo al dar doble clic.
- */
 public class VentanaBPMN extends JFrame {
     private List<AgenteOficina> agentes = List.of();
     private List<AgenteOficina> visibles = List.of();
@@ -47,14 +43,12 @@ public class VentanaBPMN extends JFrame {
         getContentPane().setBackground(TemaOficina.FONDO_APP);
         setLayout(new BorderLayout());
 
-        // Encabezado
         add(TemaOficina.crearEncabezadoVentana(
                 "Tabla del Inciso f) — Actividades BPMN en Tiempo Real",
-                "Doble clic en un cliente para consultar su comprobante de aprobacion o motivo de rechazo",
+                "Actividad actual de los agentes durante la simulacion",
                 contador
         ), BorderLayout.NORTH);
 
-        // Barra de filtros
         JPanel barraFiltros = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
         barraFiltros.setBackground(TemaOficina.SUPERFICIE);
         barraFiltros.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TemaOficina.BORDE_SUAVE));
@@ -81,7 +75,6 @@ public class VentanaBPMN extends JFrame {
         });
         barraFiltros.add(campoBusqueda);
 
-        // Tabla BPMN
         JTable tabla = new JTable(modelo);
         TemaOficina.estilizarTabla(tabla);
         tabla.setRowHeight(30);
@@ -94,7 +87,7 @@ public class VentanaBPMN extends JFrame {
         tabla.getColumnModel().getColumn(1).setCellRenderer(new RenderizadorTipo());
         tabla.getColumnModel().getColumn(2).setCellRenderer(new RenderizadorActividad());
 
-        tabla.setToolTipText("Doble clic en un cliente para consultar su resultado");
+        tabla.setToolTipText("Actividad BPMN actual del agente");
 
         tabla.addMouseListener(new MouseAdapter() {
             @Override
@@ -123,17 +116,15 @@ public class VentanaBPMN extends JFrame {
     }
 
     private void mostrarResultado(int fila) {
-        if (fila < 0 || fila >= visibles.size()) return;
-        if (!(visibles.get(fila) instanceof ClienteOficina cliente)) {
+        if (fila < 0 || fila >= visibles.size()) {
             return;
         }
-        mostrarDialogoResultado(this, cliente);
+
+        if (visibles.get(fila) instanceof ClienteOficina cliente) {
+            mostrarDialogoResultado(this, cliente);
+        }
     }
 
-    /**
-     * Presenta un comprobante o aviso de rechazo estilizado al estilo Dunder Mifflin.
-     * Reutilizable desde la tabla BPMN y al dar doble clic sobre un cliente en el plano.
-     */
     public static void mostrarDialogoResultado(Component padre, ClienteOficina cliente) {
         AtencionFinal aviso = cliente.getNotificacion();
         Solicitud sol = cliente.getSolicitud();
@@ -197,7 +188,11 @@ public class VentanaBPMN extends JFrame {
     }
 
     public void actualizar(Simulacion simulacion) {
-        agentes = simulacion.getAgentes();
+        actualizar(simulacion.getAgentes());
+    }
+
+    public void actualizar(List<? extends AgenteOficina> lista) {
+        agentes = new ArrayList<>(lista);
         refrescarTabla();
     }
 

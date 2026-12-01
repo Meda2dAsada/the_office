@@ -1,13 +1,5 @@
 package base;
 
-/**
- * Estado gráfico de un objeto de la escena. Es INMUTABLE: para "cambiar" un
- * sprite se crea otro con {@link #withPosition}, {@link #withAppearance} o
- * {@link #withOrder}. Así, un hilo puede serializarlo o dibujarlo mientras
- * otro prepara la siguiente versión, sin necesidad de bloqueos.
- *
- * Formato de intercambio (sin cambios): ruta//x//y//order//index
- */
 public final class Sprite {
 
     private static final String SEPARATOR = "//";

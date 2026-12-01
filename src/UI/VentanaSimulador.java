@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import base.Client;
 import simulacion.*;
@@ -9,10 +9,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 
-/**
- * Ventana principal de la sede Oficina ("The Office WTC / Dunder Mifflin").
- * Coordina la barra de control, el plano 2D animado, la configuracion y los tableros en vivo.
- */
 public class VentanaSimulador extends JFrame {
     private final PanelConfiguracion configuracion = new PanelConfiguracion();
     private final OficinaTheOffice plano = OficinaTheOffice.crearPanel();
@@ -50,7 +46,6 @@ public class VentanaSimulador extends JFrame {
         getContentPane().setBackground(TemaOficina.FONDO_APP);
         setLayout(new BorderLayout());
 
-        // --- Barra superior con identidad The Office WTC + controles ---
         JPanel controles = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         controles.setOpaque(false);
 
@@ -73,17 +68,14 @@ public class VentanaSimulador extends JFrame {
         );
         add(barraSuperior, BorderLayout.NORTH);
 
-        // --- Escenario 2D principal ---
         JPanel contenedorPlano = new JPanel(new BorderLayout());
         contenedorPlano.setBackground(new Color(18, 24, 36));
         contenedorPlano.setBorder(new EmptyBorder(6, 6, 6, 6));
         contenedorPlano.add(plano, BorderLayout.CENTER);
         add(contenedorPlano, BorderLayout.CENTER);
 
-        // --- Barra inferior: leyenda de personajes + KPIs + mensaje de estado ---
         add(crearBarraInferior(), BorderLayout.SOUTH);
 
-        // --- Eventos ---
         configurar.addActionListener(e -> configurarSimulacion(false));
         creditos.addActionListener(e -> mostrarCreditos());
         iniciar.addActionListener(e -> iniciarSimulacion());
@@ -163,7 +155,6 @@ public class VentanaSimulador extends JFrame {
                 new EmptyBorder(6, 14, 6, 14)
         ));
 
-        // Fila 1: Leyenda visual con sprites + KPIs en vivo
         JPanel filaSuperior = new JPanel(new BorderLayout(10, 0));
         filaSuperior.setOpaque(false);
 
@@ -183,7 +174,6 @@ public class VentanaSimulador extends JFrame {
         kpis.add(kpiRechazadas);
         filaSuperior.add(kpis, BorderLayout.EAST);
 
-        // Fila 2: Mensaje de estado de la simulacion + ayuda de interaccion
         JPanel filaInferior = new JPanel(new BorderLayout(12, 0));
         filaInferior.setOpaque(false);
         filaInferior.setBorder(new EmptyBorder(2, 2, 0, 2));

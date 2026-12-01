@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import javax.swing.*;
 import javax.swing.border.Border;
@@ -10,13 +10,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
-/**
- * Sistema de diseno visual coherente con la tematica "The Office WTC / Dunder Mifflin"
- * para todas las ventanas, botones, tarjetas, insignias y tablas del simulador.
- */
 public final class TemaOficina {
 
-    // Paleta principal Dunder Mifflin / Oficina corporativa moderna
     public static final Color NAVY_OSCURO = new Color(20, 34, 61);
     public static final Color DUNDER_AZUL = new Color(27, 79, 156);
     public static final Color DUNDER_AZUL_CLARO = new Color(47, 108, 198);
@@ -28,8 +23,6 @@ public final class TemaOficina {
     public static final Color TEXTO_PRINCIPAL = new Color(26, 36, 54);
     public static final Color TEXTO_SECUNDARIO = new Color(92, 106, 128);
     public static final Color TEXTO_CLARO = new Color(244, 248, 255);
-
-    // Colores semanticos
     public static final Color EXITO = new Color(22, 154, 82);
     public static final Color EXITO_FONDO = new Color(225, 248, 234);
     public static final Color PELIGRO = new Color(214, 52, 62);
@@ -38,15 +31,11 @@ public final class TemaOficina {
     public static final Color ALERTA_FONDO = new Color(254, 243, 199);
     public static final Color INFO = new Color(37, 99, 235);
     public static final Color INFO_FONDO = new Color(219, 234, 254);
-
-    // Colores por tipo de agente (coinciden con el plano y las leyendas)
     public static final Color COLOR_CLIENTE = new Color(40, 110, 230);
     public static final Color COLOR_RECEPCIONISTA = new Color(216, 62, 88);
     public static final Color COLOR_VENDEDOR = new Color(32, 148, 76);
     public static final Color COLOR_SUPERVISOR = new Color(138, 68, 186);
     public static final Color COLOR_ADMINISTRADOR = new Color(224, 134, 28);
-
-    // Tipografia
     public static final Font FUENTE_TITULO = new Font("Segoe UI", Font.BOLD, 17);
     public static final Font FUENTE_SUBTITULO = new Font("Segoe UI", Font.BOLD, 13);
     public static final Font FUENTE_NORMAL = new Font("Segoe UI", Font.PLAIN, 12);

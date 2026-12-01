@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import agentes.AgenteOficina;
 import simulacion.*;
@@ -9,9 +9,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
-/**
- * Tablero del Inciso c): conteo en vivo de hilos por Thread.State y tipo de agente.
- */
 public class VentanaEstados extends JFrame {
     private final String[] tipos = {
             "Cliente", "Recepcionista", "Vendedor", "Supervisor", "Administrador"

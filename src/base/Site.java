@@ -1,9 +1,5 @@
 package base;
 
-/**
- * Las dos simulaciones locales que forman la simulación global.
- * Cada una corre en su propia computadora y tiene su propia escena y ventana.
- */
 public enum Site {
     OFFICE("office"),   // A: oficina matriz (interior de la oficina)
     STREET("street");   // B: calle o lobby, de donde llegan los clientes

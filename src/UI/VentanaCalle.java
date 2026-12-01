@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import agentes.ClienteCalle;
 import base.Client;
@@ -12,11 +12,6 @@ import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.List;
 
-/**
- * Ventana de la sede Calle / Lobby ("1725 Slough Ave — Scranton Business Park").
- * Muestra graficamente la llegada de clientes desde el exterior hacia la entrada
- * de Dunder Mifflin y su traslado sincronizado hacia la computadora de Oficina.
- */
 public class VentanaCalle extends JFrame {
     private static final int ANCHO = 1000;
     private static final int ALTO = 650;
@@ -29,6 +24,7 @@ public class VentanaCalle extends JFrame {
     private double ultimoOffsetX;
     private double ultimoOffsetY;
     private ClienteCalle clienteHover;
+    private VentanaBPMN estadosCalle;
 
     public VentanaCalle(EnlaceCalle enlace) {
         super("The Office WTC — Calle / Lobby (Llegada de Clientes)");
@@ -38,7 +34,6 @@ public class VentanaCalle extends JFrame {
         getContentPane().setBackground(TemaOficina.FONDO_APP);
         setLayout(new BorderLayout());
 
-        // --- Barra superior ---
         JLabel pildoraConexion = TemaOficina.crearPildora(
                 "Conectando...", TemaOficina.ALERTA, Color.WHITE);
         JLabel pildoraTraslados = TemaOficina.crearPildora(
@@ -46,6 +41,24 @@ public class VentanaCalle extends JFrame {
 
         JPanel derecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         derecha.setOpaque(false);
+
+        JButton verEstados =
+                TemaOficina.crearBotonSecundario("Ver estados BPMN");
+
+        verEstados.addActionListener(e -> {
+            if (estadosCalle == null) {
+                estadosCalle = new VentanaBPMN();
+                estadosCalle.setTitle(
+                        "Tabla del inciso f) - Clientes en la calle"
+                );
+            }
+
+            estadosCalle.actualizar(enlace.getClientes());
+            estadosCalle.setVisible(true);
+            estadosCalle.toFront();
+        });
+
+        derecha.add(verEstados);
         derecha.add(pildoraTraslados);
         derecha.add(pildoraConexion);
 
@@ -55,7 +68,6 @@ public class VentanaCalle extends JFrame {
                 derecha
         ), BorderLayout.NORTH);
 
-        // --- Escena 2D pixel-art de la calle ---
         JPanel escena = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -90,7 +102,6 @@ public class VentanaCalle extends JFrame {
         marcoEscena.add(escena, BorderLayout.CENTER);
         add(marcoEscena, BorderLayout.CENTER);
 
-        // --- Barra inferior con progreso de traslados y estado ---
         JPanel barraInferior = new JPanel(new BorderLayout(12, 0));
         barraInferior.setBackground(TemaOficina.SUPERFICIE);
         barraInferior.setBorder(BorderFactory.createCompoundBorder(
@@ -135,10 +146,22 @@ public class VentanaCalle extends JFrame {
             escena.repaint();
         });
 
+        javax.swing.Timer relojEstados = new javax.swing.Timer(200, e -> {
+            if (estadosCalle != null && estadosCalle.isVisible()) {
+                estadosCalle.actualizar(enlace.getClientes());
+            }
+        });
+
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
                 reloj.stop();
+                relojEstados.stop();
+
+                if (estadosCalle != null) {
+                    estadosCalle.dispose();
+                }
+
                 enlace.apagar();
             }
         });
@@ -151,6 +174,7 @@ public class VentanaCalle extends JFrame {
 
         enlace.getConexion().setReady(true);
         reloj.start();
+        relojEstados.start();
     }
 
     private Point pantallaAMundo(Point p) {
@@ -194,7 +218,6 @@ public class VentanaCalle extends JFrame {
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
-            // 1. Fondo Scranton Business Park (1000 x 650)
             BufferedImage fondo = RepositorioSprites.obtener("street_bg.png");
             if (fondo != null) {
                 g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
@@ -208,7 +231,6 @@ public class VentanaCalle extends JFrame {
                 g2.fillRect(0, 0, ANCHO, ALTO);
             }
 
-            // 2. Puerta automatica del lobby con indicador luminoso de conexion global
             boolean globalActiva = enlace.getConexion().isGlobalActive();
             if (globalActiva) {
                 float pulso = (float) (0.45 + 0.35 * Math.sin(tickAnimacion * 0.16));
@@ -221,12 +243,10 @@ public class VentanaCalle extends JFrame {
                 g2.drawImage(puerta, 898 - puerta.getWidth() / 2, 312 - puerta.getHeight() / 2, null);
             }
 
-            // Insignia de estado sobre la entrada
             String estadoPuerta = globalActiva ? "OFICINA ABIERTA" : "ESPERANDO SEDE";
             Color colorPuerta = globalActiva ? TemaOficina.EXITO : TemaOficina.ALERTA;
             dibujarPildora(g2, estadoPuerta, 900, 386, colorPuerta);
 
-            // 3. Clientes caminando desde la calle hacia la entrada (ordenados por Y)
             long ahora = System.currentTimeMillis();
             int paso = (int) ((tickAnimacion / 5) % 2);
             List<ClienteCalle> visibles = new ArrayList<>();
@@ -243,7 +263,6 @@ public class VentanaCalle extends JFrame {
                 }
                 boolean moviendose = (ahora - ultimoMovimientoMs.getOrDefault(cliente.getName(), 0L)) < 160;
 
-                // Sombra
                 g2.setColor(new Color(15, 20, 32, 80));
                 g2.fillOval(p.x - 13, p.y + 4, 26, 10);
 
@@ -262,7 +281,6 @@ public class VentanaCalle extends JFrame {
                     g2.fillOval(p.x - 12, p.y - 12, 24, 24);
                 }
 
-                // Etiqueta compacta del cliente
                 int num = RepositorioSprites.extraerNumero(cliente.getName());
                 String tag = "C-" + num;
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 9));
@@ -274,7 +292,6 @@ public class VentanaCalle extends JFrame {
                 g2.drawString(tag, p.x - pw / 2 + 4, p.y + 21);
             }
 
-            // 4. Tarjeta de espera si aun no llegan clientes
             if (enlace.getClientes().isEmpty()) {
                 int bw = 420;
                 int bh = 68;
@@ -298,7 +315,6 @@ public class VentanaCalle extends JFrame {
                 g2.drawString(t2, bx + (bw - g2.getFontMetrics().stringWidth(t2)) / 2, by + 50);
             }
 
-            // 5. Inspector al pasar el cursor sobre un cliente
             if (clienteHover != null && clienteHover.isVisible()) {
                 dibujarInspector(g2, clienteHover);
             }

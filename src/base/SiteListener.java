@@ -1,13 +1,5 @@
 package base;
 
-/**
- * Lo que la aplicación de una sede implementa para reaccionar a la infraestructura.
- * Los métodos se invocan en el hilo lector del Client: deben ser rápidos y no
- * bloquearse (crear objetos, arrancar hilos, actualizar la ventana).
- *
- * El Client garantiza idempotencia: cada traslado dispara como máximo UNA vez
- * onTransferPrepare y UNA vez onTransferActivate, aunque el servidor reenvíe mensajes.
- */
 public interface SiteListener {
 
     /** La simulación global pasó a estar activa (ambas sedes conectadas y listas) o dejó de estarlo. */

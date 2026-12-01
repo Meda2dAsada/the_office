@@ -13,14 +13,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * Un socket con lectura de líneas y envío NO bloqueante.
- *
- *  - Lectura: la hace el hilo dueño de la conexión con readLine().
- *  - Escritura: send() solo encola; un único hilo escritor toma de la cola y
- *    escribe en el socket. Quien llama a send() nunca espera a la red.
- *  - Si la cola se llena (el otro extremo no lee), la conexión se cierra.
- */
+
 final class Connection {
 
     private static final int OUTBOUND_CAPACITY = 5000;

@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import agentes.AgenteOficina;
 import agentes.ClienteOficina;
@@ -12,11 +12,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Carga y almacena en cache todos los sprites pixel-art de la carpeta sprites/
- * y selecciona dinamicamente el cuadro de animacion adecuado segun el rol,
- * personaje de The Office y actividad BPMN actual del agente.
- */
 public final class RepositorioSprites {
 
     private static final Map<String, BufferedImage> CACHE = new ConcurrentHashMap<>();

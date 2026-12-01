@@ -4,23 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Mensaje del protocolo servidor-sedes. Una línea de texto UTF-8:
- *
- *     TIPO|campo|campo|...
- *
- * Dentro de un campo, '\', '|', salto de línea y retorno de carro se escapan
- * (\\ \p \n \r), así que cualquier texto (perfil, solicitud...) viaja sin ambigüedad.
- * parse() devuelve null ante cualquier línea inválida; nunca lanza excepción.
- *
- * Sedes -> servidor:  HELLO|sede  READY  NOT_READY
- *                     T_REQUEST|id|destino|datos...  T_PREPARED|id  T_COMMIT|id
- *                     T_ACTIVATED|id  T_ABORT|id
- * Servidor -> sedes:  GLOBAL|ACTIVE o WAITING
- *                     T_PREPARE|id|origen|destino|datos...  T_PREPARED|id
- *                     T_ACTIVATE|id|origen|destino|datos...  T_STATE|id|estado
- *                     T_ABORT|id  ERROR|referencia|motivo
- */
 public final class Message {
 
     public static final String HELLO = "HELLO";

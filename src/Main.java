@@ -1,5 +1,5 @@
-import InterfazRodrigotucambiatodoesto.VentanaCalle;
-import InterfazRodrigotucambiatodoesto.VentanaSimulador;
+import UI.VentanaCalle;
+import UI.VentanaSimulador;
 import simulacion.EnlaceCalle;
 import simulacion.EnlaceOficina;
 import base.Client;

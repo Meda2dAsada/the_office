@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import simulacion.Parametros;
 
@@ -8,10 +8,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.text.ParseException;
 
-/**
- * Panel de configuracion estilizado con pestanas para agentes, tiempos,
- * capacidades B1-B7 y seccion dedicada de Creditos academicos.
- */
 public class PanelConfiguracion extends JPanel {
     private static final int[] TIEMPOS_DEFECTO = {
             400, 1200, 800, 1500, 1000, 700,
@@ -44,9 +40,8 @@ public class PanelConfiguracion extends JPanel {
         TemaOficina.aplicarLookAndFeel();
         setLayout(new BorderLayout(0, 8));
         setBackground(TemaOficina.FONDO_APP);
-        setPreferredSize(new Dimension(860, 585));
+        setPreferredSize(new Dimension(860, 640));
 
-        // Inicializar spinners de tiempos y capacidades
         for (int i = 0; i < tiempos.length; i++) {
             tiempos[i] = numero(TIEMPOS_DEFECTO[i], 0, 30000);
         }
@@ -54,7 +49,6 @@ public class PanelConfiguracion extends JPanel {
             capacidades[i] = numero(Parametros.MAXIMOS[i], 1, Parametros.MAXIMOS[i]);
         }
 
-        // Encabezado superior del dialogo
         JPanel encabezado = TemaOficina.crearEncabezadoVentana(
                 "Configuracion de la Simulacion",
                 "Parametros para el siguiente inicio  |  B1 a B7 activos  |  5 tipos de agentes  |  m <= n",
@@ -62,7 +56,6 @@ public class PanelConfiguracion extends JPanel {
         );
         add(encabezado, BorderLayout.NORTH);
 
-        // Pestanas organizadas
         pestanas.setFont(TemaOficina.FUENTE_NEGRITA);
         pestanas.setBackground(TemaOficina.FONDO_APP);
         pestanas.addTab("Agentes y Reglas", crearPestanaAgentes());
@@ -76,7 +69,6 @@ public class PanelConfiguracion extends JPanel {
         centro.add(pestanas, BorderLayout.CENTER);
         add(centro, BorderLayout.CENTER);
 
-        // Pie de pagina con referencia rapida a creditos y reglas
         add(crearPie(), BorderLayout.SOUTH);
     }
 
@@ -93,7 +85,6 @@ public class PanelConfiguracion extends JPanel {
         contenedor.setBackground(TemaOficina.FONDO_APP);
         contenedor.setBorder(new EmptyBorder(10, 8, 8, 8));
 
-        // Barra de perfiles rapidos (presets)
         JPanel barraPerfiles = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         barraPerfiles.setBackground(TemaOficina.SUPERFICIE);
         barraPerfiles.setBorder(BorderFactory.createCompoundBorder(
@@ -122,7 +113,6 @@ public class PanelConfiguracion extends JPanel {
         barraPerfiles.add(btnCarga);
         contenedor.add(barraPerfiles, BorderLayout.NORTH);
 
-        // Cuadricula de tarjetas de agentes
         JPanel grid = new JPanel(new GridLayout(3, 2, 10, 10));
         grid.setBackground(TemaOficina.FONDO_APP);
 
@@ -309,9 +299,8 @@ public class PanelConfiguracion extends JPanel {
                 BorderFactory.createLineBorder(TemaOficina.DUNDER_AZUL, 2),
                 new EmptyBorder(18, 24, 18, 24)
         ));
-        tarjeta.setPreferredSize(new Dimension(720, 385));
+        tarjeta.setPreferredSize(new Dimension(720, 440));
 
-        // Cabecera de la tarjeta de creditos
         JPanel top = new JPanel(new BorderLayout(14, 0));
         top.setOpaque(false);
         top.setBorder(BorderFactory.createCompoundBorder(
@@ -319,9 +308,20 @@ public class PanelConfiguracion extends JPanel {
                 new EmptyBorder(0, 0, 10, 0)
         ));
 
-        BufferedImage badge = RepositorioSprites.obtener("dunder_badge.png");
-        if (badge != null) {
-            top.add(new JLabel(new ImageIcon(badge.getScaledInstance(54, 54, Image.SCALE_FAST))), BorderLayout.WEST);
+        BufferedImage logoUP = RepositorioSprites.obtener("UP Logo.jpeg");
+
+        if (logoUP != null) {
+            int ancho = 150;
+            int alto = ancho * logoUP.getHeight() / logoUP.getWidth();
+
+            Image imagen = logoUP.getScaledInstance(
+                    ancho, alto, Image.SCALE_SMOOTH
+            );
+
+            JLabel etiquetaLogo = new JLabel(new ImageIcon(imagen));
+            etiquetaLogo.setToolTipText("Universidad Panamericana");
+
+            top.add(etiquetaLogo, BorderLayout.WEST);
         }
 
         JPanel titulos = new JPanel(new GridLayout(2, 1, 0, 2));
@@ -338,7 +338,6 @@ public class PanelConfiguracion extends JPanel {
         titulos.add(lblSub);
         top.add(titulos, BorderLayout.CENTER);
 
-        // Elenco pixel-art decorativo a la derecha
         JPanel elenco = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 4));
         elenco.setOpaque(false);
         for (String sp : new String[]{"receptionist_idle.png", "seller_idle.png",
@@ -351,7 +350,6 @@ public class PanelConfiguracion extends JPanel {
         top.add(elenco, BorderLayout.EAST);
         tarjeta.add(top, BorderLayout.NORTH);
 
-        // Tabla estructurada con todos los datos academicos solicitados
         JPanel datos = new JPanel(new GridBagLayout());
         datos.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -367,7 +365,6 @@ public class PanelConfiguracion extends JPanel {
 
         tarjeta.add(datos, BorderLayout.CENTER);
 
-        // Franja inferior
         JLabel nota = new JLabel("Dunder Mifflin Paper Company, Inc.  ·  Scranton Branch  ·  WTC", SwingConstants.CENTER);
         nota.setFont(new Font("Segoe UI", Font.ITALIC, 11));
         nota.setForeground(TemaOficina.TEXTO_SECUNDARIO);

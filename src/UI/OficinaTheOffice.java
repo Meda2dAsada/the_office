@@ -1,4 +1,4 @@
-package InterfazRodrigotucambiatodoesto;
+package UI;
 
 import agentes.AgenteOficina;
 import agentes.ClienteOficina;
@@ -12,11 +12,6 @@ import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.List;
 
-/**
- * Escenario grafico 2D pixel-art de la oficina "The Office WTC / Dunder Mifflin".
- * Respeta exactamente las coordenadas de todos los agentes (1000 x 650) e integra
- * sprites animados, mobiliario dinamico, indicadores de buferes B1-B7 e inspector al pasar el cursor.
- */
 public class OficinaTheOffice extends JPanel {
     private static final int ANCHO = 1000;
     private static final int ALTO = 650;
@@ -25,13 +20,9 @@ public class OficinaTheOffice extends JPanel {
     private List<AgenteOficina> agentes = Collections.emptyList();
     private boolean mostrarCuadricula;
     private boolean mostrarEtiquetas = true;
-
-    // Estado de animacion y seguimiento de movimiento por agente
     private final Map<String, Point> posicionAnterior = new HashMap<>();
     private final Map<String, Long> ultimoMovimientoMs = new HashMap<>();
     private long tickAnimacion;
-
-    // Interaccion con mouse (hover + doble clic en clientes)
     private Point cursorMundo;
     private AgenteOficina agenteHover;
     private double ultimaEscala = 1.0;
@@ -136,7 +127,6 @@ public class OficinaTheOffice extends JPanel {
             ultimoOffsetX = offsetX;
             ultimoOffsetY = offsetY;
 
-            // Marco sutil alrededor del plano
             g2.setColor(new Color(18, 24, 36));
             g2.fillRect(0, 0, getWidth(), getHeight());
 
@@ -145,29 +135,22 @@ public class OficinaTheOffice extends JPanel {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-            // 1. Fondo pixel-art arquitectonico 1000 x 650
             dibujarFondo(g2);
 
-            // 2. Cuadricula tecnica opcional
             if (mostrarCuadricula) {
                 dibujarCuadricula(g2);
             }
 
-            // 3. Mobiliario, estaciones y bandejas B1-B7 dinamicas
             dibujarMobiliarioYEstaciones(g2);
 
-            // 4. Agentes animados ordenados por coordenada Y (profundidad 2.5D)
             dibujarAgentes(g2);
 
-            // 5. Insignias en vivo de capacidad de recursos (B1..B7) encima del mobiliario
             dibujarBadgesRecursos(g2);
 
-            // 6. Tarjeta inspectora del agente bajo el cursor
             if (agenteHover != null && agenteHover.isVisible()) {
                 dibujarInspectorAgente(g2, agenteHover);
             }
 
-            // 7. Aviso elegante antes de iniciar simulacion
             if (simulacion == null) {
                 dibujarBannerInicial(g2);
             }
@@ -229,7 +212,6 @@ public class OficinaTheOffice extends JPanel {
         int b6Ocup = s != null ? s.getResultados().getOcupados() : 0;
         int b6Cap = p != null ? p.getCapacidad(5) : Parametros.MAXIMOS[5];
 
-        // --- B2 Impresora (usuario se para en 550,60; impresora a su izquierda en 504,64) ---
         if (impresoraOcupada) {
             float pulso = (float) (0.45 + 0.35 * Math.sin(tickAnimacion * 0.25));
             g2.setColor(new Color(56, 189, 248, (int) (pulso * 110)));
@@ -237,7 +219,6 @@ public class OficinaTheOffice extends JPanel {
         }
         dibujarSpriteCentrado(g2, impresoraOcupada ? "printer_busy.png" : "printer_idle.png", 504, 66);
 
-        // --- Contabilidad / Administradores (se paran en x=350, y=130 + (n-1)*28) ---
         dibujarSprite(g2, "file_cabinet.png", 198, 66);
         dibujarSprite(g2, "file_cabinet.png", 198, 104);
         dibujarSprite(g2, "water_cooler.png", 204, 150);
@@ -246,20 +227,16 @@ public class OficinaTheOffice extends JPanel {
             dibujarSpriteCentrado(g2, "desk_admin.png", 284, 134 + i * 62);
         }
 
-        // --- Ventas / Vendedores (se paran en x=580, y=130 + (n-1)*30) ---
         int escritoriosVen = Math.max(1, Math.min(2, (numVen + 1) / 2));
         for (int i = 0; i < escritoriosVen; i++) {
             dibujarSpriteCentrado(g2, "desk_seller.png", 522, 144 + i * 62);
         }
 
-        // --- Oficina de Michael Scott / Supervisor (se para en 900, 150+) ---
         dibujarSprite(g2, "desk_supervisor_v.png", 924, 128);
         dibujarSprite(g2, "plant.png", 944, 280);
 
-        // --- B3 Fila de espera (clientes en 450, 200 / 250 / 300) ---
         dibujarZonaFilaB3(g2, p != null ? p.getCapacidad(2) : 3);
 
-        // --- B1 Recepcion (cliente en 730, recepcionista en 780 -> mostrador en 755) ---
         if (numRec <= 2) {
             dibujarSpriteCentrado(g2, "desk_reception.png", 755, 250);
         } else {
@@ -270,12 +247,10 @@ public class OficinaTheOffice extends JPanel {
             }
         }
 
-        // --- Bandejas remotas en el servidor: B4, B5, B6 ---
         dibujarBandejaEstacion(g2, "B4", 678, 152, b4Ocup, b4Cap, TemaOficina.COLOR_RECEPCIONISTA);
         dibujarBandejaEstacion(g2, "B5", 785, 148, b5Ocup, b5Cap, TemaOficina.COLOR_VENDEDOR);
         dibujarBandejaEstacion(g2, "B6", 425, 114, b6Ocup, b6Cap, TemaOficina.COLOR_SUPERVISOR);
 
-        // --- B7 Zona de descanso (agentes se sientan en 150/200/250, y=400) ---
         dibujarSprite(g2, "rest_lounge.png", 130, 326);
         dibujarSprite(g2, "coffee_table.png", 54, 366);
         dibujarSprite(g2, "plant.png", 26, 386);
@@ -289,7 +264,6 @@ public class OficinaTheOffice extends JPanel {
             g2.drawOval(sx - 16, 392, 32, 20);
         }
 
-        // --- Decoracion adicional The Office (sin obstruir trayectorias) ---
         dibujarSprite(g2, "plant.png", 24, 50);
         dibujarSprite(g2, "plant.png", 800, 396);
         dibujarSprite(g2, "plant.png", 944, 500);
@@ -297,7 +271,6 @@ public class OficinaTheOffice extends JPanel {
     }
 
     private void dibujarZonaFilaB3(Graphics2D g2, int capacidadB3) {
-        // Alfombra vertical de fila en x=420..480, y=184..324
         g2.setColor(new Color(62, 82, 118, 180));
         g2.fillRoundRect(422, 186, 56, 136, 10, 10);
         g2.setColor(new Color(185, 58, 68));
@@ -305,7 +278,6 @@ public class OficinaTheOffice extends JPanel {
         g2.drawRoundRect(422, 186, 56, 136, 10, 10);
         g2.setStroke(new BasicStroke(1f));
 
-        // Postes dorados en las esquinas
         g2.setColor(new Color(236, 194, 72));
         for (int px : new int[]{420, 476}) {
             for (int py : new int[]{184, 252, 320}) {
@@ -313,7 +285,6 @@ public class OficinaTheOffice extends JPanel {
             }
         }
 
-        // 3 marcas de turno alineadas con (450, 200), (450, 250), (450, 300)
         g2.setFont(new Font("Segoe UI", Font.BOLD, 11));
         for (int i = 0; i < 3; i++) {
             int cy = 200 + i * 50;
@@ -351,23 +322,19 @@ public class OficinaTheOffice extends JPanel {
         int[] b2 = s.getImpresora().getDatos();
         int[] b7 = s.getDescanso().getDatos();
 
-        // B1 Recepcion
         int capB1 = p.getCapacidad(0) * p.getRecepcionistas();
         dibujarPildoraMundo(g2, "B1 " + r[0] + "/" + capB1, 755, 306,
                 r[0] >= capB1 ? TemaOficina.ALERTA : TemaOficina.COLOR_RECEPCIONISTA);
 
-        // B2 Impresora
         String txtB2 = b2[0] > 0 ? "B2 OCUPADA" + (b2[1] > 0 ? " (+" + b2[1] + ")" : "") : "B2 LIBRE";
         dibujarPildoraMundo(g2, txtB2, 560, 88,
                 b2[0] > 0 ? TemaOficina.PELIGRO : TemaOficina.EXITO);
 
-        // B3 Fila
         int capB3 = p.getCapacidad(2);
         String txtB3 = "B3 " + r[1] + "/" + capB3 + (r[2] > 0 ? " (+" + r[2] + ")" : "");
         dibujarPildoraMundo(g2, txtB3, 450, 336,
                 r[1] >= capB3 ? TemaOficina.ALERTA : new Color(180, 126, 28));
 
-        // B7 Descanso (esquina inferior izquierda de cocina, sin tapar muebles)
         int capB7 = p.getCapacidad(6);
         String txtB7 = "B7 " + b7[0] + "/" + capB7 + (b7[1] > 0 ? " (+" + b7[1] + ")" : "");
         dibujarPildoraMundo(g2, txtB7, 86, 418,
@@ -417,11 +384,9 @@ public class OficinaTheOffice extends JPanel {
             boolean esHover = agente == agenteHover;
             Color rolColor = TemaOficina.colorPorTipo(agente.getTipo());
 
-            // Sombra en el piso
             g2.setColor(new Color(15, 20, 32, 75));
             g2.fillOval(pos.x - 13, pos.y + 4, 26, 10);
 
-            // Aro de seleccion si el cursor esta encima
             if (esHover) {
                 g2.setColor(new Color(255, 232, 110, 220));
                 g2.setStroke(new BasicStroke(2.5f));
@@ -429,7 +394,6 @@ public class OficinaTheOffice extends JPanel {
                 g2.setStroke(new BasicStroke(1f));
             }
 
-            // Sprite pixel-art animado (proporcion limpia 30x36 para filas compactas)
             BufferedImage sprite = RepositorioSprites.spriteParaAgente(agente, moviendose, paso);
             if (sprite != null) {
                 int w = 30;
@@ -442,7 +406,6 @@ public class OficinaTheOffice extends JPanel {
                 g2.drawOval(pos.x - 12, pos.y - 12, 24, 24);
             }
 
-            // Etiqueta compacta debajo del personaje (o lateral si hay otro agente justo debajo)
             if (mostrarEtiquetas || esHover) {
                 String etiqueta = etiquetaCorta(agente);
                 g2.setFont(new Font("Segoe UI", Font.BOLD, 9));

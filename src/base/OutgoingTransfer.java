@@ -1,18 +1,5 @@
 package base;
 
-/**
- * Manejador, en la sede ORIGEN, de un traslado en curso. Se obtiene con
- * Client.beginTransfer(). Secuencia correcta (diagrama "Traslado entre computadoras"):
- *
- *   1. (el agente ya está detenido y marcado EN_TRASLADO)
- *   2. transfer = client.beginTransfer(id, destino, datos)    // solicita preparar al destino
- *   3. transfer.awaitPrepared()                              // espera la confirmación del MISMO traslado
- *   4. retirar la representación local y terminar el hilo del agente
- *   5. transfer.commit()                                     // ya terminó el hilo: autoriza al destino
- *
- * Si algo falla antes del paso 5 se llama a abort(). Tras una desconexión,
- * el Client reintenta el MISMO identificador; nunca se crea otro traslado.
- */
 public final class OutgoingTransfer {
 
     public enum State { PENDING, PREPARED, COMMITTING, COMMITTED, ACTIVATED, ABORTED }
