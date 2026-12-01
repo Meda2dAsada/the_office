@@ -23,6 +23,16 @@ public class Solicitud {
                 new ArticuloPedido("Cuaderno", cuadernos)));
     }
 
+    public Solicitud(Pedido pedido, String tipoCliente) {
+        if (pedido.getNumero() != pedido.getIdCliente() || tipoCliente.isBlank()) {
+            throw new IllegalArgumentException("Datos del cliente no validos");
+        }
+
+        numero = pedido.getNumero();
+        this.pedido = pedido;
+        this.tipoCliente = tipoCliente;
+    }
+
     public int getNumero() { return numero; }
     public String getTipoCliente() { return tipoCliente; }
     public synchronized Pedido getPedido() { return pedido; }

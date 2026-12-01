@@ -1,13 +1,12 @@
 package agentes;
 
-import agentes.AgenteOficina;
 import simulacion.*;
-
 import java.awt.Point;
 import java.io.IOException;
 import java.util.function.Consumer;
 
 public class ClienteOficina extends AgenteOficina {
+    private final boolean desdeCalle;
     private final Parametros parametros;
     private final Recepcion recepcion;
     private final Solicitud solicitud;
@@ -15,17 +14,36 @@ public class ClienteOficina extends AgenteOficina {
     private final Consumer<String> fallo;
     private volatile AtencionFinal notificacion;
 
-    public ClienteOficina(int numero, Parametros p, Recepcion recepcion, BandejaResultados resultados, Consumer<String> fallo) {
-        super("Cliente", numero, numero);
+    public ClienteOficina(int numero, Parametros p, Recepcion recepcion,
+                          BandejaResultados resultados, Consumer<String> fallo) {
+        this(
+                new Solicitud(
+                        numero,
+                        new String[]{"Escuela", "Papeleria", "Particular"}
+                                [(numero - 1) % 3]
+                ),
+                p, recepcion, resultados, fallo, false
+        );
+    }
+
+    public ClienteOficina(Solicitud solicitud, Parametros p, Recepcion recepcion,
+                          BandejaResultados resultados, Consumer<String> fallo) {
+        this(solicitud, p, recepcion, resultados, fallo, true);
+    }
+
+    private ClienteOficina(Solicitud solicitud, Parametros p, Recepcion recepcion,
+                           BandejaResultados resultados, Consumer<String> fallo,
+                           boolean desdeCalle) {
+        super("Cliente", solicitud.getNumero(), solicitud.getNumero());
 
         parametros = p;
+        this.solicitud = solicitud;
         this.recepcion = recepcion;
         this.resultados = resultados;
         this.fallo = fallo;
+        this.desdeCalle = desdeCalle;
 
-        String[] tipos = {"Escuela", "Papeleria", "Particular"};
-        solicitud = new Solicitud(numero, tipos[(numero - 1) % tipos.length]);
-        colocar(40 + ((numero - 1) % 10) * 30, 80 + ((numero - 1) / 10) * 38);
+        colocar(50, 470);
     }
 
     public Solicitud getSolicitud() {
@@ -40,7 +58,10 @@ public class ClienteOficina extends AgenteOficina {
     protected void ejecutar() throws InterruptedException {
         try {
             if (!entregarSolicitud()) return;
-            notificacion = resultados.esperarNotificacion(solicitud.getPedido(), this);
+
+            notificacion = resultados.esperarNotificacion(
+                    solicitud.getPedido(), this
+            );
 
             String estado = notificacion.getResultado().isAprobado()
                     ? "Recibir confirmacion y comprobante"
@@ -56,6 +77,7 @@ public class ClienteOficina extends AgenteOficina {
             if (!isInterrupted()) {
                 fallo.accept("Error del cliente: " + error.getMessage());
             }
+
         } finally {
             mostrar(false);
         }
@@ -65,7 +87,10 @@ public class ClienteOficina extends AgenteOficina {
         try {
             int demora = solicitud.getNumero() * parametros.getTiempo(0);
 
-            pausar("Esperar llegada: " + solicitud.getTipoCliente(), demora);
+            if (!desdeCalle) {
+                pausar("Esperar llegada: " + solicitud.getTipoCliente(), demora);
+            }
+
             mostrar(true);
 
             int lugar = recepcion.entrar(solicitud, this);
@@ -75,18 +100,27 @@ public class ClienteOficina extends AgenteOficina {
             if (!solicitud.esperarLlamado(this)) return false;
 
             Point puesto = solicitud.getDestinoB1();
+
             caminar(puesto.x, puesto.y, "Caminar hacia B1");
             solicitud.llegarPuesto();
 
-            if (!solicitud.esperarRespuesta(this, parametros.getTiempo(4))) return false;
+            if (!solicitud.esperarRespuesta(this, parametros.getTiempo(4))) {
+                return false;
+            }
 
             caminar(690, puesto.y, "Salir de B1 con el numero del pedido");
             solicitud.salirPuesto();
 
             int indice = solicitud.getNumero() - 1;
 
-            caminar(50 + (indice % 25) * 36, 540 + (indice / 25) * 28, "Caminar hacia la zona de espera del resultado");
+            caminar(
+                    50 + (indice % 25) * 36,
+                    540 + (indice / 25) * 28,
+                    "Caminar hacia la zona de espera del resultado"
+            );
+
             return true;
+
         } finally {
             recepcion.retirar(solicitud);
         }

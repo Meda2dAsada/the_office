@@ -19,9 +19,12 @@ public class VentanaSimulador extends JFrame {
     private VentanaEstados estados;
     private VentanaRecursos recursos;
     private VentanaBPMN procesos;
+    private final EnlaceOficina enlace;
 
-    public VentanaSimulador(Client conexion) {
+    public VentanaSimulador(EnlaceOficina enlace) {
         super("Simulador de oficina");
+        this.enlace = enlace;
+        Client conexion = enlace.getConexion();
 
         JCheckBox cuadricula = new JCheckBox("Cuadricula");
         JLabel estadoConexion = new JLabel(conexion.getEstadoConexion());
@@ -75,7 +78,7 @@ public class VentanaSimulador extends JFrame {
                 reloj.stop();
                 animacion.stop();
 
-                if (simulacion != null) simulacion.detener();
+                enlace.apagar();
                 if (estados != null) estados.dispose();
                 if (recursos != null) recursos.dispose();
                 if (procesos != null) procesos.dispose();
@@ -117,7 +120,7 @@ public class VentanaSimulador extends JFrame {
             return;
         }
 
-        simulacion = new Simulacion(parametros);
+        simulacion = enlace.crear(parametros);
         plano.setSimulacion(simulacion);
 
         if (estados == null) {

@@ -69,6 +69,14 @@ public class Pedido {
     }
 
     public static Pedido desdeServidor(String texto) {
+        return leer(texto, true);
+    }
+
+    public static Pedido desdeSolicitud(String texto) {
+        return leer(texto, false);
+    }
+
+    private static Pedido leer(String texto, boolean validar) {
         String[] datos = texto.split(";", -1);
 
         if (datos.length != 3) {
@@ -84,9 +92,10 @@ public class Pedido {
         Pedido pedido = new Pedido(
                 Integer.parseInt(datos[0]),
                 Integer.parseInt(datos[1]),
-                articulos);
+                articulos
+        );
 
-        if (!pedido.esValido()) {
+        if (validar && !pedido.esValido()) {
             throw new IllegalArgumentException("Pedido no valido");
         }
 
