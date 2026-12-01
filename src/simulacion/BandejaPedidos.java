@@ -1,6 +1,6 @@
 package simulacion;
 
-import java.io.PrintWriter;
+import java.util.function.Consumer;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -17,12 +17,12 @@ public class BandejaPedidos {
         this.capacidad = capacidad;
     }
 
-    public static void atender(String mensaje, PrintWriter salida)
+    public static void atender(String mensaje, Consumer<String> salida)
             throws InterruptedException {
         String[] partes = mensaje.split("\\|", 4);
 
         if (partes.length < 3 || (!partes[0].equals("B4")  && !partes[0].equals("B5") && !partes[0].equals("B6"))) {
-            salida.println("ERROR|Mensaje no valido");
+            salida.accept("ERROR|Mensaje no valido");
             return;
         }
 
@@ -39,7 +39,7 @@ public class BandejaPedidos {
 
                 sesiones.putIfAbsent(clave, new BandejaPedidos(capacidad));
             } catch (RuntimeException error) {
-                salida.println("ERROR|Capacidad no valida");
+                salida.accept("ERROR|Capacidad no valida");
                 return;
             }
         }
@@ -47,7 +47,7 @@ public class BandejaPedidos {
         BandejaPedidos bandeja = sesiones.get(clave);
 
         if (bandeja == null) {
-            salida.println("ERROR|Sesion inexistente");
+            salida.accept("ERROR|Sesion inexistente");
             return;
         }
 
@@ -85,7 +85,7 @@ public class BandejaPedidos {
                 return;
             }
         } catch (IllegalArgumentException | IllegalStateException error) {
-            salida.println("ERROR|" + error.getMessage());
+            salida.accept("ERROR|" + error.getMessage());
             return;
         }
 
@@ -97,10 +97,10 @@ public class BandejaPedidos {
         }
     }
 
-    private synchronized void procesar(String accion, String dato, PrintWriter salida)
+    private synchronized void procesar(String accion, String dato, Consumer<String> salida)
             throws InterruptedException {
         if (cerrada) {
-            salida.println("ERROR|Bandeja cerrada");
+            salida.accept("ERROR|Bandeja cerrada");
             return;
         }
 
@@ -114,7 +114,7 @@ public class BandejaPedidos {
             }
 
             if (cerrada || finProduccion) {
-                salida.println("ERROR|La bandeja ya no recibe pedidos");
+                salida.accept("ERROR|La bandeja ya no recibe pedidos");
                 return;
             }
 
@@ -129,7 +129,7 @@ public class BandejaPedidos {
             }
 
             if (cerrada) {
-                salida.println("ERROR|Bandeja cerrada");
+                salida.accept("ERROR|Bandeja cerrada");
                 return;
             }
 
@@ -145,7 +145,7 @@ public class BandejaPedidos {
         } else if (accion.equals("CERRAR")) {
             cerrada = true;
         } else if (!accion.equals("ABRIR") && !accion.equals("AVISAR")) {
-            salida.println("ERROR|Operacion desconocida");
+            salida.accept("ERROR|Operacion desconocida");
             return;
         }
 
@@ -154,7 +154,7 @@ public class BandejaPedidos {
     }
 
     private synchronized void responder(
-            String estado, String dato, PrintWriter salida) {
-        salida.println(estado + "|" + version + "|" + pedidos.size() + "|" + dato);
+            String estado, String dato, Consumer<String> salida) {
+        salida.accept(estado + "|" + version + "|" + pedidos.size() + "|" + dato);
     }
 }

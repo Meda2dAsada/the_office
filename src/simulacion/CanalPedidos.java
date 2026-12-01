@@ -1,6 +1,5 @@
 package simulacion;
 
-import base.ClientType;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +17,7 @@ public class CanalPedidos implements AutoCloseable {
                     socket.getInputStream(), StandardCharsets.UTF_8));
             salida = new PrintWriter(new OutputStreamWriter(
                     socket.getOutputStream(), StandardCharsets.UTF_8), true);
-            enviar(ClientType.BIDIRECTIONAL.toString());
+            enviar("PEDIDOS");
             leer(); // Saludo del ClientManager de Iker.
         } catch (IOException error) {
             socket.close();

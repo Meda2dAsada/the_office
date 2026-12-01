@@ -1,10 +1,10 @@
 package agentes;
 
-import base.Agent;
 import base.Sprite;
 import java.awt.*;
 
-public abstract class AgenteOficina extends Agent {
+public abstract class AgenteOficina extends Thread {
+    private volatile Sprite sprite;
     private final String tipo;
     private volatile String estadoBpmn = "Creado";
     private volatile boolean visible;
@@ -12,7 +12,7 @@ public abstract class AgenteOficina extends Agent {
     private boolean enPuesto, terminado;
 
     public AgenteOficina(String tipo, int numero, int identificador) {
-        super(new Sprite(tipo + "-" + numero, 0, 0, 0, identificador));
+        sprite = new Sprite(tipo + "-" + numero, 0, 0, 0, identificador);
         this.tipo = tipo;
         setName(tipo + "-" + numero);
     }
@@ -37,19 +37,17 @@ public abstract class AgenteOficina extends Agent {
         estadoBpmn = estado;
     }
 
+    public Sprite getSprite() {
+        return sprite;
+    }
+
     protected void colocar(double x, double y) {
-        Sprite sprite = getSprite();
-        synchronized (sprite) {
-            sprite.x = (float) x;
-            sprite.y = (float) y;
-        }
+        sprite = sprite.withPosition((float) x, (float) y);
     }
 
     public Point getPosicion() {
-        Sprite sprite = getSprite();
-        synchronized (sprite) {
-            return new Point(Math.round(sprite.x), Math.round(sprite.y));
-        }
+        Sprite actual = sprite;
+        return new Point(Math.round(actual.getX()), Math.round(actual.getY()));
     }
 
     protected void confirmarLlegada() {
@@ -90,7 +88,7 @@ public abstract class AgenteOficina extends Agent {
     }
 
     @Override
-    public final void work() {
+    public final void run() {
         try {
             ejecutar();
             if (isInterrupted()) {

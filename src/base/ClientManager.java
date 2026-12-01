@@ -1,64 +1,107 @@
 package base;
 
-import java.io.*;
+import java.io.IOException;
 import java.net.Socket;
-import java.util.ArrayList;
+import java.net.SocketTimeoutException;
+import simulacion.BandejaPedidos;
 
+/**
+ * Administra UNA conexión entrante de una sede en el servidor principal.
+ * Hilo lector: handshake (HELLO|sede), validación de mensajes y entrega al servidor.
+ * La escritura la hace el hilo escritor de la Connection (cola propia).
+ */
 public class ClientManager extends Thread {
-    private final Socket clientSocket;
-    private final ArrayList<Sprite> sprites = new ArrayList<>();
 
-    public ClientManager(Socket clientSocket) {
-        this.clientSocket = clientSocket;
+    private static final int HANDSHAKE_TIMEOUT_MS = 5000;
+
+    private final Connection connection;
+    private final Server server;
+    private volatile Site site;
+
+    public ClientManager(Socket socket, Server server) throws IOException {
+        super("client-manager-" + socket.getRemoteSocketAddress());
+        this.connection = new Connection(socket, getName());
+        this.server = server;
+        setDaemon(true);
+    }
+
+    /** Sede que se anunció en el handshake (null mientras no lo haya hecho). */
+    public Site getSite() {
+        return site;
     }
 
     @Override
     public void run() {
-        try (Socket socket = clientSocket;
-             BufferedReader input = new BufferedReader(
-                     new InputStreamReader(socket.getInputStream()));
-             PrintWriter output =
-                     new PrintWriter(socket.getOutputStream(), true)) {
+        try {
+            // Una conexión muda no debe ocupar un hilo para siempre.
+            connection.setReadTimeout(HANDSHAKE_TIMEOUT_MS);
 
-            ClientType tipo = ClientType.fromValue(input.readLine());
+            String primeraLinea = connection.readLine();
+            if ("PEDIDOS".equals(primeraLinea)) {
+                atenderPedidos();
+                return;
+            }
+            Message hello = Message.parse(primeraLinea);
 
-            if (tipo == null) {
-                output.println("Tipo de cliente no valido");
+            Site announced = (hello != null && Message.HELLO.equals(hello.type()) && hello.size() == 1)
+                    ? Site.fromValue(hello.field(0))
+                    : null;
+
+            if (announced == null) {
+                System.out.println("Handshake inválido de " + getName());
                 return;
             }
 
-            output.println("Conectado al servidor de Iker");
+            site = announced;
+            connection.setReadTimeout(0);
+            connection.startWriter();
 
-            String mensaje;
-            while ((mensaje = input.readLine()) != null) {
-                if (tipo == ClientType.BIDIRECTIONAL) {
-                    if (mensaje.startsWith("B4|") || mensaje.startsWith("B5|")
-                            || mensaje.startsWith("B6|")) {
-                        simulacion.BandejaPedidos.atender(mensaje, output);
-                    } else {
-                        update(mensaje);
-                    }
+            server.register(this);
+
+            String line;
+
+            while ((line = connection.readLine()) != null) {
+                Message message = Message.parse(line);
+
+                if (message == null) {
+                    System.out.println("Mensaje inválido descartado de " + site + ": " + line);
+                    continue;   // un mensaje malo no termina la conexión
                 }
+
+                server.handle(this, message);
             }
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+
+        } catch (SocketTimeoutException e) {
+            System.out.println("Handshake no recibido a tiempo: " + getName());
+
         } catch (IOException e) {
-            System.out.println(
-                    "Conexion finalizada: " + e.getMessage());
+            System.out.println("Sede desconectada: " + (site != null ? site : getName()));
+
+        } finally {
+            connection.close();
+            server.unregister(this);
         }
     }
 
-    private synchronized void update(String mensaje) {
-        try {
-            Sprite sprite = Sprite.fromSubmissionFormat(mensaje);
-
-            if (sprite != null) {
-                sprites.add(sprite);
-            }
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("Formato de sprite no valido");
+    private void atenderPedidos() throws IOException, InterruptedException {
+        connection.setReadTimeout(0);
+        connection.startWriter();
+        connection.send("Conectado al servidor de Iker");
+        String mensaje;
+        while ((mensaje = connection.readLine()) != null) {
+            BandejaPedidos.atender(mensaje, connection::send);
         }
+    }
+
+    /** Encola un mensaje para esta sede. No bloquea. */
+    public boolean send(Message message) {
+        return connection.send(message.toLine());
+    }
+
+    public void close() {
+        connection.close();
     }
 }
