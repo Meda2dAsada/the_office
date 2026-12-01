@@ -36,8 +36,21 @@ public abstract class Agent extends SceneObject implements Runnable {
                     thread = null;
                 }
             }
+
+            // Última acción del hilo, ya marcado como terminado (isRunning() == false).
+            try {
+                onTerminated();
+            } catch (RuntimeException e) {
+                System.out.println("Error en onTerminated de " + getClass().getSimpleName() + ": " + e);
+            }
         }
     }
+
+    /**
+     * Se ejecuta en el propio hilo del agente cuando su bucle termina. Es el lugar
+     * para confirmar un traslado: el hilo del origen ya terminó. No debe bloquearse.
+     */
+    protected void onTerminated() { }
 
     public abstract void work();
 

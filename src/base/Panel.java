@@ -2,6 +2,7 @@ package base;
 
 import javax.swing.JPanel;
 import javax.imageio.ImageIO;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -10,13 +11,15 @@ import java.awt.Font;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Almacena y dibuja los sprites. Solo debe ser usado a través de Window.
@@ -28,8 +31,13 @@ import java.util.Set;
  *  - paintComponent trabaja sobre una COPIA ordenada, así que nunca dibuja
  *    mientras otro hilo modifica el mapa.
  *  - Los Sprite son inmutables, por lo que la copia es consistente.
+ *  - La caché de imágenes es concurrente para permitir precarga fuera del EDT.
  */
 public class Panel extends JPanel {
+
+    /** Dimensiones del área útil estándar (ventana ~800x600 con bordes). */
+    public static final int SCENE_WIDTH = 784;
+    public static final int SCENE_HEIGHT = 561;
 
     // Mayor 'order' queda encima; en empate decide el index, para que ambas
     // computadoras dibujen exactamente en el mismo orden.
@@ -38,12 +46,30 @@ public class Panel extends JPanel {
 
     private final Map<Integer, Sprite> sprites = new HashMap<>();   // synchronized(this)
 
-    // Solo se tocan desde paintComponent (EDT).
-    private final Map<String, BufferedImage> imageCache = new HashMap<>();
-    private final Set<String> missingImages = new HashSet<>();
+    // Caché concurrente: permite precargar imágenes fuera del EDT antes de pintar.
+    private final Map<String, BufferedImage> imageCache = new ConcurrentHashMap<>();
+    private final Set<String> missingImages = ConcurrentHashMap.newKeySet();
 
     public Panel() {
-        setBackground(new Color(235, 235, 235));
+        setBackground(new Color(38, 43, 52));
+        setPreferredSize(new Dimension(SCENE_WIDTH, SCENE_HEIGHT));
+        setDoubleBuffered(true);
+    }
+
+    /**
+     * Precarga una colección de rutas de imagen en caché. Puede llamarse fuera
+     * del EDT al arrancar para evitar pausas en el primer repintado.
+     */
+    public void preloadImages(Collection<String> paths) {
+        if (paths == null) return;
+        for (String path : paths) {
+            preloadImage(path);
+        }
+    }
+
+    /** Precarga una imagen individual en caché y devuelve true si se encontró. */
+    public boolean preloadImage(String path) {
+        return getImage(path) != null;
     }
 
     public void setSprite(Sprite sprite) {
@@ -88,12 +114,12 @@ public class Panel extends JPanel {
 
         g2d.setRenderingHint(
                 RenderingHints.KEY_ANTIALIASING,
-                RenderingHints.VALUE_ANTIALIAS_ON
+                RenderingHints.VALUE_ANTIALIAS_OFF
         );
 
         g2d.setRenderingHint(
                 RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
         );
 
         for (Sprite sprite : snapshot()) {
@@ -127,20 +153,41 @@ public class Panel extends JPanel {
         BufferedImage cached = imageCache.get(path);
         if (cached != null) return cached;
 
-        try {
-            BufferedImage image = ImageIO.read(new File(path));
-
-            if (image != null) {
-                imageCache.put(path, image);
-                return image;
-            }
-        } catch (IOException e) {
-            // se registra una sola vez abajo
+        BufferedImage loaded = loadImageFromDiskOrResource(path);
+        if (loaded != null) {
+            BufferedImage existing = imageCache.putIfAbsent(path, loaded);
+            return existing != null ? existing : loaded;
         }
 
         // Caché negativa: evita reintentar (y escribir en consola) en cada repintado.
-        missingImages.add(path);
-        System.out.println("No se pudo cargar el sprite: " + path);
+        if (missingImages.add(path)) {
+            System.out.println("No se pudo cargar el sprite: " + path);
+        }
+        return null;
+    }
+
+    private static BufferedImage loadImageFromDiskOrResource(String path) {
+        // 1) Ruta relativa al directorio de trabajo (comportamiento principal).
+        File file = new File(path);
+        if (file.isFile()) {
+            try {
+                BufferedImage image = ImageIO.read(file);
+                if (image != null) return image;
+            } catch (IOException ignored) {
+                // Intentar fallback por classpath
+            }
+        }
+
+        // 2) Fallback por recurso empaquetado (soporte para .jar).
+        String resourcePath = path.startsWith("/") ? path : "/" + path;
+        URL resource = Panel.class.getResource(resourcePath);
+        if (resource != null) {
+            try {
+                return ImageIO.read(resource);
+            } catch (IOException ignored) {
+                return null;
+            }
+        }
         return null;
     }
 }

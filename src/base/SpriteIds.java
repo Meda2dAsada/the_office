@@ -3,19 +3,18 @@ package base;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Generador de identificadores de sprite sin colisiones entre computadoras.
+ * Generador de identificadores LOCALES de sprite. Cada computadora tiene su propia
+ * escena, así que el index de un sprite solo identifica algo dentro de su ventana.
+ * La identidad que viaja entre sedes (p. ej. un cliente trasladado) es el ID del
+ * agente, no el index del sprite: al llegar a otra sede se le asigna un index local nuevo.
  *
- * Convención: index = siteId * 1_000_000 + contadorLocal
- *   - siteId 0 = matriz, 1 = sucursal (cada sede nueva usa otro valor).
- *   - Cada sede solo genera índices dentro de su propio rango, así que dos
- *     sedes no pueden crear el mismo índice sin coordinarse.
- *   - Cabe en un int y no cambia el protocolo ruta//x//y//order//index.
+ * Convención: index = siteId * 1_000_000 + contadorLocal (0 = oficina, 1 = calle).
  */
 public final class SpriteIds {
 
     public static final int SITE_RANGE = 1_000_000;
-    public static final int HEADQUARTERS = 0;
-    public static final int BRANCH = 1;
+    public static final int OFFICE = 0;
+    public static final int STREET = 1;
 
     private final int siteId;
     private final AtomicInteger counter = new AtomicInteger(0);
