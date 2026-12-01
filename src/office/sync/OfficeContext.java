@@ -1,6 +1,7 @@
 package office.sync;
 
 import office.agents.OfficeAgent;
+import office.graphics.DistributedGraphicsSession;
 import office.model.Order;
 import office.model.SimulationConfig;
 
@@ -43,6 +44,9 @@ public class OfficeContext {
 
     // Conteo para modo distribuido
     private final AtomicInteger connectedBranches = new AtomicInteger(0);
+
+    // Sesión gráfica distribuida opcional (null en pruebas headless)
+    private volatile DistributedGraphicsSession graphicsSession;
 
     public OfficeContext(SimulationConfig config) {
         this.config = config;
@@ -107,7 +111,19 @@ public class OfficeContext {
         return clientSeq.getAndIncrement();
     }
 
+    public DistributedGraphicsSession getGraphicsSession() {
+        return graphicsSession;
+    }
+
+    public void setGraphicsSession(DistributedGraphicsSession graphicsSession) {
+        this.graphicsSession = graphicsSession;
+    }
+
     public void registerAgent(OfficeAgent agent) {
+        DistributedGraphicsSession session = this.graphicsSession;
+        if (session != null && !agent.hasSpriteAvatar()) {
+            agent.attachSpriteAvatar(session.nextSpriteId(), session.getPublisher());
+        }
         agents.add(agent);
     }
 

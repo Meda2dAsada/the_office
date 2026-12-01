@@ -1,5 +1,6 @@
 package office.agents;
 
+import office.graphics.SpriteCatalog;
 import office.model.AgentType;
 import office.model.BpmnState;
 import office.model.OfficeLayout;
@@ -15,6 +16,25 @@ public class SupervisorAgent extends OfficeAgent {
 
     public SupervisorAgent(OfficeContext context, String agentId, String siteName) {
         super(context, agentId, AgentType.SUPERVISOR, siteName, OfficeLayout.SUPERVISOR_DESK);
+    }
+
+    @Override
+    protected String getIdleSpritePath() {
+        return SpriteCatalog.SUPERVISOR_IDLE;
+    }
+
+    @Override
+    protected String getWalkSpritePath(boolean altFrame) {
+        return altFrame ? SpriteCatalog.SUPERVISOR_WALK1 : SpriteCatalog.SUPERVISOR_WALK2;
+    }
+
+    @Override
+    protected String resolveSpriteForState(BpmnState state) {
+        return switch (state) {
+            case REVISANDO_PEDIDO, ESPERANDO_B6, INSERTANDO_B6 -> SpriteCatalog.SUPERVISOR_WORK;
+            case ESPERANDO_DESCANSO_B7, EN_DESCANSO_B7 -> SpriteCatalog.SUPERVISOR_REST;
+            default -> SpriteCatalog.SUPERVISOR_IDLE;
+        };
     }
 
     @Override

@@ -258,8 +258,8 @@ public class ConfigFrame extends JFrame {
 
         p.add(new JLabel("Modo de sede:")); p.add(cbMode);
         p.add(new JLabel("Host Matriz:")); p.add(tfHost);
-        p.add(new JLabel("Puerto Socket:")); p.add(spPort);
-        p.add(new JLabel("")); p.add(new JLabel(""));
+        p.add(new JLabel("Puerto Sprites (base):")); p.add(spPort);
+        p.add(new JLabel("Puerto Control/Traslado:")); p.add(new JLabel("Automático (puerto + 1)"));
 
         return p;
     }

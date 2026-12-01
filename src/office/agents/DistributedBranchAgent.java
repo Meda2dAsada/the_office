@@ -1,5 +1,6 @@
 package office.agents;
 
+import office.graphics.SpriteCatalog;
 import office.model.AgentType;
 import office.model.BpmnState;
 import office.model.OfficeLayout;
@@ -32,10 +33,26 @@ public class DistributedBranchAgent extends OfficeAgent {
     public DistributedBranchAgent(OfficeContext context, String agentId, SimulationConfig.DistributedMode mode, String host, int port) {
         super(context, agentId, AgentType.SUCURSAL,
                 mode == SimulationConfig.DistributedMode.MATRIZ_SERVIDOR ? "Matriz" : "Sucursal",
-                OfficeLayout.BRANCH_GATE);
+                mode == SimulationConfig.DistributedMode.MATRIZ_SERVIDOR
+                        ? new java.awt.Point(OfficeLayout.BRANCH_GATE.x - 16, OfficeLayout.BRANCH_GATE.y)
+                        : new java.awt.Point(OfficeLayout.BRANCH_GATE.x + 18, OfficeLayout.BRANCH_GATE.y));
         this.mode = mode;
         this.host = host;
         this.port = port;
+    }
+
+    @Override
+    protected String getIdleSpritePath() {
+        return SpriteCatalog.BRANCH_IDLE;
+    }
+
+    @Override
+    protected String resolveSpriteForState(BpmnState state) {
+        return switch (state) {
+            case CONECTADO_SINCRONIZANDO -> SpriteCatalog.BRANCH_ACTIVE;
+            case DESCONECTADO -> SpriteCatalog.BRANCH_OFFLINE;
+            default -> SpriteCatalog.BRANCH_IDLE;
+        };
     }
 
     @Override

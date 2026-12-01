@@ -1,5 +1,6 @@
 package office.agents;
 
+import office.graphics.SpriteCatalog;
 import office.model.AgentType;
 import office.model.BpmnState;
 import office.model.OfficeLayout;
@@ -15,11 +16,51 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class ClientAgent extends OfficeAgent {
     private final Order.ClientProfile profile;
+    private final char spriteVariant;
+    private volatile Boolean orderApproved = null;
 
     public ClientAgent(OfficeContext context, String agentId, String siteName) {
         super(context, agentId, AgentType.CLIENTE, siteName, OfficeLayout.ENTRANCE);
         Order.ClientProfile[] profiles = Order.ClientProfile.values();
         this.profile = profiles[ThreadLocalRandom.current().nextInt(profiles.length)];
+        this.spriteVariant = switch (this.profile) {
+            case ESCUELA -> 'a';
+            case PAPELERIA -> 'b';
+            case PARTICULAR -> 'c';
+        };
+    }
+
+    @Override
+    protected String getIdleSpritePath() {
+        return SpriteCatalog.clientSprite(spriteVariant, "idle");
+    }
+
+    @Override
+    protected String getWalkSpritePath(boolean altFrame) {
+        return SpriteCatalog.clientSprite(spriteVariant, altFrame ? "walk1" : "walk2");
+    }
+
+    @Override
+    protected String resolveSpriteForState(BpmnState state) {
+        return switch (state) {
+            case ESPERANDO_FILA_B3, EN_FILA_B3, ESPERANDO_RESULTADO ->
+                    SpriteCatalog.clientSprite(spriteVariant, "wait");
+            case RECIBIENDO_RESPUESTA -> {
+                if (Boolean.TRUE.equals(orderApproved)) {
+                    yield SpriteCatalog.clientSprite(spriteVariant, "ok");
+                }
+                if (Boolean.FALSE.equals(orderApproved)) {
+                    yield SpriteCatalog.clientSprite(spriteVariant, "no");
+                }
+                yield getIdleSpritePath();
+            }
+            default -> getIdleSpritePath();
+        };
+    }
+
+    @Override
+    protected boolean shouldHideWhenFinished() {
+        return true;
     }
 
     @Override
@@ -89,6 +130,7 @@ public class ClientAgent extends OfficeAgent {
             if (!shouldKeepRunning()) return;
 
             // 4. Recibir comprobante o motivo de rechazo y salir
+            orderApproved = order.isApproved();
             setBpmnState(BpmnState.RECIBIENDO_RESPUESTA);
             if (order.isApproved()) {
                 setDetail("Aprobado ($" + String.format("%.2f", order.getTotalAmount()) + ")");

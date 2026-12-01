@@ -1,5 +1,6 @@
 package office.agents;
 
+import office.graphics.SpriteCatalog;
 import office.model.AgentType;
 import office.model.BpmnState;
 import office.model.OfficeLayout;
@@ -15,6 +16,27 @@ public class ReceptionistAgent extends OfficeAgent {
 
     public ReceptionistAgent(OfficeContext context, String agentId, String siteName) {
         super(context, agentId, AgentType.RECEPCIONISTA, siteName, OfficeLayout.RECEPTIONIST_DESK);
+    }
+
+    @Override
+    protected String getIdleSpritePath() {
+        return SpriteCatalog.RECEPTIONIST_IDLE;
+    }
+
+    @Override
+    protected String getWalkSpritePath(boolean altFrame) {
+        return altFrame ? SpriteCatalog.RECEPTIONIST_WALK1 : SpriteCatalog.RECEPTIONIST_WALK2;
+    }
+
+    @Override
+    protected String resolveSpriteForState(BpmnState state) {
+        return switch (state) {
+            case ATENDIENDO_CLIENTE, VALIDANDO_PEDIDO, ESPERANDO_B4, INSERTANDO_B4 ->
+                    SpriteCatalog.RECEPTIONIST_WORK;
+            case ESPERANDO_DESCANSO_B7, EN_DESCANSO_B7 ->
+                    SpriteCatalog.RECEPTIONIST_REST;
+            default -> SpriteCatalog.RECEPTIONIST_IDLE;
+        };
     }
 
     @Override

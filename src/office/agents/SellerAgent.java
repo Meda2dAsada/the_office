@@ -1,5 +1,6 @@
 package office.agents;
 
+import office.graphics.SpriteCatalog;
 import office.model.AgentType;
 import office.model.BpmnState;
 import office.model.OfficeLayout;
@@ -20,6 +21,42 @@ public class SellerAgent extends OfficeAgent {
 
     public SellerAgent(OfficeContext context, String agentId, String siteName) {
         super(context, agentId, AgentType.VENDEDOR, siteName, OfficeLayout.SELLER_DESK);
+    }
+
+    private boolean isBranchSeller() {
+        return siteName != null && siteName.toLowerCase().contains("sucursal");
+    }
+
+    @Override
+    protected String getIdleSpritePath() {
+        return isBranchSeller() ? SpriteCatalog.SELLER_BRANCH_IDLE : SpriteCatalog.SELLER_IDLE;
+    }
+
+    @Override
+    protected String getWalkSpritePath(boolean altFrame) {
+        if (isBranchSeller()) {
+            return altFrame ? SpriteCatalog.SELLER_BRANCH_WALK1 : SpriteCatalog.SELLER_BRANCH_WALK2;
+        }
+        return altFrame ? SpriteCatalog.SELLER_WALK1 : SpriteCatalog.SELLER_WALK2;
+    }
+
+    @Override
+    protected String resolveSpriteForState(BpmnState state) {
+        boolean branch = isBranchSeller();
+        return switch (state) {
+            case COTIZANDO, ESPERANDO_B5, INSERTANDO_B5 ->
+                    branch ? SpriteCatalog.SELLER_BRANCH_WORK : SpriteCatalog.SELLER_WORK;
+            case ESPERANDO_IMPRESORA_B2, IMPRIMIENDO_B2 ->
+                    branch ? SpriteCatalog.SELLER_BRANCH_PRINT : SpriteCatalog.SELLER_PRINT;
+            case ESPERANDO_DESCANSO_B7, EN_DESCANSO_B7 ->
+                    branch ? SpriteCatalog.SELLER_BRANCH_REST : SpriteCatalog.SELLER_REST;
+            default -> getIdleSpritePath();
+        };
+    }
+
+    @Override
+    protected boolean shouldHideWhenFinished() {
+        return transferRequested;
     }
 
     public void requestTransfer() {

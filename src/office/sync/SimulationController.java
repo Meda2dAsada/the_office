@@ -6,22 +6,39 @@ import office.agents.DistributedBranchAgent;
 import office.agents.ReceptionistAgent;
 import office.agents.SellerAgent;
 import office.agents.SupervisorAgent;
+import office.graphics.DistributedGraphicsSession;
+import office.graphics.OfficeScenePublisher;
 import office.model.SimulationConfig;
 
 /**
  * Orquesta el inicio, creacion de agentes, generacion gradual de clientes y detencion segura.
+ * Puede ejecutarse en modo headless (sin interfaz grafica) o enlazado a una
+ * {@link DistributedGraphicsSession} sobre base.Server / base.Client.
  */
 public class SimulationController {
     private final OfficeContext context;
+    private final DistributedGraphicsSession graphicsSession;
     private DistributedBranchAgent distributedAgent;
     private Thread clientSpawnerThread;
 
     public SimulationController(SimulationConfig config) {
+        this(config, null);
+    }
+
+    public SimulationController(SimulationConfig config, DistributedGraphicsSession graphicsSession) {
         this.context = new OfficeContext(config);
+        this.graphicsSession = graphicsSession;
+        if (graphicsSession != null) {
+            this.context.setGraphicsSession(graphicsSession);
+        }
     }
 
     public OfficeContext getContext() {
         return context;
+    }
+
+    public DistributedGraphicsSession getGraphicsSession() {
+        return graphicsSession;
     }
 
     public void start() {
@@ -30,11 +47,14 @@ public class SimulationController {
                 ? "Matriz"
                 : "Sucursal";
 
-        context.log("Iniciando simulacion en sede: " + site);
+        context.log("Iniciando simulacion en sede: " + site
+                + (graphicsSession != null ? " (Sprites :" + cfg.getPort() + ", Control :" + cfg.getControlPort() + ")" : ""));
 
-        // 1. Agente distribuido (Matriz servidor o Sucursal cliente socket)
+        // 1. Agente distribuido de control/traslado (usa puerto auxiliar para no chocar con base.Server)
         String distId = site.equals("Matriz") ? "Dist-Matriz" : "Dist-Sucursal";
-        distributedAgent = new DistributedBranchAgent(context, distId, cfg.getDistributedMode(), cfg.getHost(), cfg.getPort());
+        distributedAgent = new DistributedBranchAgent(
+                context, distId, cfg.getDistributedMode(), cfg.getHost(), cfg.getControlPort()
+        );
         context.registerAgent(distributedAgent);
         distributedAgent.start();
 
@@ -76,6 +96,29 @@ public class SimulationController {
         }, "Client-Spawner");
         clientSpawnerThread.setDaemon(true);
         clientSpawnerThread.start();
+    }
+
+    /**
+     * Sincroniza la apariencia de las estaciones interactivas (impresora B2,
+     * bandejas B4/B5/B6 y puerta de acceso a sucursal) desde la Matriz hacia
+     * todas las pantallas conectadas.
+     */
+    public void syncDynamicSceneProps() {
+        if (graphicsSession == null || !graphicsSession.isMatriz()) return;
+        OfficeScenePublisher pub = graphicsSession.getScenePublisher();
+        if (pub == null) return;
+
+        boolean printerBusy = context.getB2Printer().getCurrentCount() > 0;
+        boolean branchConnected = context.getConnectedBranches() > 0
+                || graphicsSession.getConnectedClientsCount() > 0;
+
+        pub.updateDynamicProps(
+                printerBusy,
+                context.getB4RequestTray().getCurrentCount(), context.getB4RequestTray().getConfig().getM(),
+                context.getB5ReviewTray().getCurrentCount(), context.getB5ReviewTray().getConfig().getM(),
+                context.getB6ResultTray().getCurrentCount(), context.getB6ResultTray().getConfig().getM(),
+                branchConnected
+        );
     }
 
     public void spawnClient(String site) {

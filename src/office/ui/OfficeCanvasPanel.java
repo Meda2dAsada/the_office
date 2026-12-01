@@ -82,21 +82,21 @@ public class OfficeCanvasPanel extends JPanel {
     }
 
     private void drawZones(Graphics2D g2) {
-        drawStationBox(g2, OfficeLayout.ENTRANCE, 76, 48, "Entrada", new Color(226, 232, 240));
-        drawResourceBox(g2, OfficeLayout.B3_QUEUE, 108, 66, "B3 Fila", context.getB3ReceptionQueue(), new Color(254, 243, 199));
-        drawResourceBox(g2, OfficeLayout.B1_RECEPTION, 118, 66, "B1 Recepcion", context.getB1ReceptionDesk(), new Color(219, 234, 254));
-        drawStationBox(g2, OfficeLayout.CLIENT_WAIT_AREA, 128, 56, "Espera Resultado", new Color(241, 245, 249));
-        drawStationBox(g2, OfficeLayout.EXIT, 76, 48, "Salida", new Color(220, 252, 231));
+        drawStationBox(g2, OfficeLayout.ENTRANCE, 64, 44, "Entrada", new Color(226, 232, 240));
+        drawResourceBox(g2, OfficeLayout.B3_QUEUE, 104, 62, "B3 Fila", context.getB3ReceptionQueue(), new Color(254, 243, 199));
+        drawResourceBox(g2, OfficeLayout.B1_RECEPTION, 108, 62, "B1 Recepcion", context.getB1ReceptionDesk(), new Color(219, 234, 254));
+        drawStationBox(g2, OfficeLayout.CLIENT_WAIT_AREA, 124, 52, "Espera Resultado", new Color(241, 245, 249));
+        drawStationBox(g2, OfficeLayout.EXIT, 64, 44, "Salida", new Color(220, 252, 231));
 
-        drawResourceBox(g2, OfficeLayout.B4_TRAY, 116, 62, "B4 Solicitudes", context.getB4RequestTray(), new Color(224, 231, 255));
-        drawStationBox(g2, OfficeLayout.SELLER_DESK, 118, 56, "Esc. Vendedor", new Color(237, 233, 254));
-        drawResourceBox(g2, OfficeLayout.B2_PRINTER, 112, 66, "B2 Impresora", context.getB2Printer(), new Color(254, 226, 226));
-        drawResourceBox(g2, OfficeLayout.B5_TRAY, 116, 62, "B5 Revision", context.getB5ReviewTray(), new Color(224, 231, 255));
-        drawStationBox(g2, OfficeLayout.SUPERVISOR_DESK, 122, 56, "Esc. Supervisor", new Color(255, 237, 213));
-        drawResourceBox(g2, OfficeLayout.B6_TRAY, 116, 62, "B6 Resultados", context.getB6ResultTray(), new Color(224, 231, 255));
-        drawStationBox(g2, OfficeLayout.ADMIN_DESK, 122, 56, "Esc. Admin", new Color(209, 250, 229));
-        drawResourceBox(g2, OfficeLayout.B7_REST, 120, 70, "B7 Descanso", context.getB7RestZone(), new Color(243, 232, 255));
-        drawStationBox(g2, OfficeLayout.BRANCH_GATE, 112, 56, "Acceso Sede", new Color(207, 250, 254));
+        drawResourceBox(g2, OfficeLayout.B4_TRAY, 108, 58, "B4 Solicitudes", context.getB4RequestTray(), new Color(224, 231, 255));
+        drawStationBox(g2, OfficeLayout.SELLER_DESK, 110, 52, "Esc. Vendedor", new Color(237, 233, 254));
+        drawResourceBox(g2, OfficeLayout.B2_PRINTER, 106, 62, "B2 Impresora", context.getB2Printer(), new Color(254, 226, 226));
+        drawResourceBox(g2, OfficeLayout.B5_TRAY, 108, 58, "B5 Revision", context.getB5ReviewTray(), new Color(224, 231, 255));
+        drawStationBox(g2, OfficeLayout.SUPERVISOR_DESK, 114, 52, "Esc. Supervisor", new Color(255, 237, 213));
+        drawResourceBox(g2, OfficeLayout.B6_TRAY, 108, 58, "B6 Resultados", context.getB6ResultTray(), new Color(224, 231, 255));
+        drawStationBox(g2, OfficeLayout.ADMIN_DESK, 114, 52, "Esc. Admin", new Color(209, 250, 229));
+        drawResourceBox(g2, OfficeLayout.B7_REST, 116, 66, "B7 Descanso", context.getB7RestZone(), new Color(243, 232, 255));
+        drawStationBox(g2, OfficeLayout.BRANCH_GATE, 106, 52, "Acceso Sede", new Color(207, 250, 254));
     }
 
     private void drawStationBox(Graphics2D g2, Point center, int w, int h, String label, Color fill) {

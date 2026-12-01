@@ -1,8 +1,8 @@
 package office.ui;
 
 import office.agents.OfficeAgent;
+import office.graphics.DistributedGraphicsSession;
 import office.model.AgentType;
-import office.model.BpmnState;
 import office.model.Order;
 import office.model.SimulationConfig;
 import office.sync.OfficeContext;
@@ -12,6 +12,7 @@ import office.sync.TrackedResource;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -25,9 +26,11 @@ import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -37,15 +40,24 @@ import java.util.Map;
 
 /**
  * Tablero General del Simulador:
- * - Animacion 2D del plano de oficina
+ * - Vista Pixel Art 2D distribuida sobre base.Window / base.Panel / Server / Client (784x561)
+ * - Alternable con la vista esquematica tecnica (OfficeCanvasPanel)
  * - Contadores de estados de Threads (Runnable, Timed Waiting, Blocked, Waiting, Terminated)
  * - Contadores totales de agentes por tipo, buferes (m de n) y secciones criticas (esperando y dentro)
  * - Tabla de agentes y sus estados BPMN + Catalogo de estados BPMN
  */
 public class DashboardFrame extends JFrame {
+    private static final String CARD_PIXEL_ART = "PIXEL_ART";
+    private static final String CARD_SCHEMATIC = "SCHEMATIC";
+
+    private final DistributedGraphicsSession graphicsSession;
     private final SimulationController controller;
     private final OfficeContext context;
     private final OfficeCanvasPanel canvasPanel;
+
+    private CardLayout viewCardLayout;
+    private JPanel viewCardHost;
+    private boolean showingPixelArt = true;
 
     // Tarjetas de Thread.State
     private JLabel lblRunnable, lblTimedWaiting, lblBlocked, lblWaiting, lblTerminated, lblNew;
@@ -58,17 +70,28 @@ public class DashboardFrame extends JFrame {
     private DefaultTableModel ordersModel;
     private JTextArea logArea;
     private JLabel lblStatusBadge;
+    private JLabel lblSpriteNetStatus;
+    private JLabel lblSpriteCount;
 
     private final Timer refreshTimer;
 
     public DashboardFrame(SimulationConfig config) {
-        this.controller = new SimulationController(config);
+        boolean isMatriz = config.getDistributedMode() == SimulationConfig.DistributedMode.MATRIZ_SERVIDOR;
+        String sceneTitle = isMatriz ? "The Office WTC - Matriz" : "The Office WTC - Sucursal";
+
+        // 1. Orden de README_GRAFICA.md: Window (EDT) -> precarga sprites -> Server/Client -> escena
+        this.graphicsSession = isMatriz
+                ? DistributedGraphicsSession.startMatriz(sceneTitle, config.getPort(), false)
+                : DistributedGraphicsSession.startSucursal(sceneTitle, config.getHost(), config.getPort(), false);
+
+        // 2. Controlador y agentes conectados al SpritePublisher distribuido
+        this.controller = new SimulationController(config, graphicsSession);
         this.context = controller.getContext();
         this.canvasPanel = new OfficeCanvasPanel(context);
 
         setTitle("The Office WTC - Tablero General y Simulacion (" + config.getDistributedMode() + ")");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(1340, 800);
+        setSize(1420, 820);
         setLocationRelativeTo(null);
 
         initUI();
@@ -111,6 +134,13 @@ public class DashboardFrame extends JFrame {
         JButton btnTransfer = new JButton("Trasladar Vendedor (Red)");
         btnTransfer.addActionListener(e -> controller.requestFirstSellerTransfer());
 
+        JButton btnToggleView = new JButton("Vista: Pixel Art (base)");
+        btnToggleView.addActionListener(e -> {
+            showingPixelArt = !showingPixelArt;
+            viewCardLayout.show(viewCardHost, showingPixelArt ? CARD_PIXEL_ART : CARD_SCHEMATIC);
+            btnToggleView.setText(showingPixelArt ? "Vista: Pixel Art (base)" : "Vista: Esquema Tecnico");
+        });
+
         JButton btnStop = new JButton("Detener");
         btnStop.addActionListener(e -> {
             controller.stop();
@@ -128,6 +158,7 @@ public class DashboardFrame extends JFrame {
         buttons.add(btnPause);
         buttons.add(btnAddClient);
         buttons.add(btnTransfer);
+        buttons.add(btnToggleView);
         buttons.add(btnStop);
         buttons.add(btnReconfig);
 
@@ -140,17 +171,62 @@ public class DashboardFrame extends JFrame {
         toolbar.add(lblStatusBadge, BorderLayout.EAST);
         root.add(toolbar, BorderLayout.NORTH);
 
-        // Split principal: izquierda plano 2D, derecha pestanas de tableros
+        // Panel izquierdo: escena pixel art distribuida (base.Panel 784x561) + barra de estado de red
+        JPanel leftSceneContainer = buildSceneContainer();
+
+        // Panel derecho: pestanas de tableros
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Tablero General (Threads, Agentes y Buferes)", buildGeneralTab());
         tabs.addTab("Tabla BPMN de Agentes", buildBpmnTab());
         tabs.addTab("Pedidos y Bitacora", buildOrdersLogTab());
 
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, canvasPanel, tabs);
-        split.setResizeWeight(0.54);
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftSceneContainer, tabs);
+        split.setResizeWeight(0.58);
         root.add(split, BorderLayout.CENTER);
 
         setContentPane(root);
+    }
+
+    private JPanel buildSceneContainer() {
+        JPanel wrapper = new JPanel(new BorderLayout(0, 6));
+        wrapper.setBackground(new Color(30, 36, 48));
+        wrapper.setBorder(BorderFactory.createLineBorder(new Color(62, 74, 96), 2));
+
+        // Centra el Panel 784x561 a escala nativa 1:1 para mantener el pixel art nítido
+        JPanel pixelCenterHost = new JPanel(new GridBagLayout());
+        pixelCenterHost.setBackground(new Color(30, 36, 48));
+        JComponent scenePanel = graphicsSession.getWindow().getSceneComponent();
+        scenePanel.setBorder(BorderFactory.createLineBorder(new Color(86, 102, 128), 1));
+        pixelCenterHost.add(scenePanel);
+
+        JScrollPane pixelScroll = new JScrollPane(pixelCenterHost);
+        pixelScroll.setBorder(null);
+        pixelScroll.getViewport().setBackground(new Color(30, 36, 48));
+
+        viewCardLayout = new CardLayout();
+        viewCardHost = new JPanel(viewCardLayout);
+        viewCardHost.add(pixelScroll, CARD_PIXEL_ART);
+        viewCardHost.add(canvasPanel, CARD_SCHEMATIC);
+
+        // Barra inferior con estado real de la red de sprites (base.Server / base.Client)
+        JPanel statusBar = new JPanel(new BorderLayout(8, 0));
+        statusBar.setBackground(new Color(24, 30, 42));
+        statusBar.setBorder(new EmptyBorder(6, 10, 6, 10));
+
+        lblSpriteNetStatus = new JLabel(graphicsSession.getNetworkStatusText());
+        lblSpriteNetStatus.setForeground(new Color(148, 224, 178));
+        lblSpriteNetStatus.setFont(new Font("SansSerif", Font.BOLD, 12));
+
+        lblSpriteCount = new JLabel("Sprites en escena: 0", SwingConstants.RIGHT);
+        lblSpriteCount.setForeground(new Color(196, 210, 232));
+        lblSpriteCount.setFont(new Font("SansSerif", Font.PLAIN, 12));
+
+        statusBar.add(lblSpriteNetStatus, BorderLayout.WEST);
+        statusBar.add(lblSpriteCount, BorderLayout.EAST);
+
+        wrapper.add(viewCardHost, BorderLayout.CENTER);
+        wrapper.add(statusBar, BorderLayout.SOUTH);
+        return wrapper;
     }
 
     private JPanel buildGeneralTab() {
@@ -267,7 +343,16 @@ public class DashboardFrame extends JFrame {
     }
 
     private void refreshDashboard() {
-        canvasPanel.repaint();
+        controller.syncDynamicSceneProps();
+        if (!showingPixelArt) {
+            canvasPanel.repaint();
+        }
+
+        lblSpriteNetStatus.setText(graphicsSession.getNetworkStatusText());
+        lblSpriteNetStatus.setForeground(graphicsSession.isNetworkReady()
+                ? new Color(118, 232, 162)
+                : new Color(246, 198, 92));
+        lblSpriteCount.setText("Sprites en escena: " + graphicsSession.getWindow().getSceneSnapshot().size());
 
         List<OfficeAgent> agents = context.getAgents();
         Map<Thread.State, Integer> globalStates = new EnumMap<>(Thread.State.class);
@@ -388,5 +473,6 @@ public class DashboardFrame extends JFrame {
             refreshTimer.stop();
         }
         controller.stop();
+        graphicsSession.stop();
     }
 }

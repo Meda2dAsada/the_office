@@ -1,8 +1,10 @@
 package base;
 
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -19,21 +21,44 @@ public class Window extends JFrame {
     private final Panel panel;
 
     public Window() {
-        this("Simulator");
+        this("Simulator", true);
     }
 
     public Window(String title) {
+        this(title, true);
+    }
+
+    /**
+     * Crea la ventana gráfica con área útil exacta ({@link Panel#SCENE_WIDTH}x{@link Panel#SCENE_HEIGHT}).
+     * Si {@code showFrame} es {@code false}, el panel queda listo para incrustarse en otro contenedor Swing
+     * sin abrir un segundo JFrame independiente.
+     */
+    public Window(String title, boolean showFrame) {
         setTitle(title);
-        setSize(800, 600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(showFrame ? JFrame.EXIT_ON_CLOSE : JFrame.DISPOSE_ON_CLOSE);
         setResizable(false);
 
         panel = new Panel();
 
-        add(panel);
+        if (showFrame) {
+            add(panel);
+            pack();
+            setLocationRelativeTo(null);
+            setVisible(true);
+        }
+    }
 
-        setLocationRelativeTo(null);
-        setVisible(true);
+    /** Componente de escena para incrustar dentro de otro contenedor Swing (p. ej. DashboardFrame). */
+    public JComponent getSceneComponent() {
+        return panel;
+    }
+
+    /**
+     * Precarga sprites en caché. Es seguro llamarlo fuera del EDT al iniciar la aplicación
+     * para evitar pausas en el primer repintado.
+     */
+    public void preloadImages(Collection<String> paths) {
+        panel.preloadImages(paths);
     }
 
     // Actualiza o agrega un sprite según su índice.

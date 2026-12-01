@@ -117,4 +117,9 @@ public class SimulationConfig {
 
     public int getPort() { return port; }
     public void setPort(int port) { this.port = Math.max(1024, Math.min(65535, port)); }
+
+    /** Puerto auxiliar para mensajes de control/traslado (evita colisión con el puerto de sprites de base.Server). */
+    public int getControlPort() {
+        return port < 65535 ? port + 1 : port - 1;
+    }
 }

@@ -1,5 +1,6 @@
 package office.agents;
 
+import office.graphics.SpriteCatalog;
 import office.model.AgentType;
 import office.model.BpmnState;
 import office.model.OfficeLayout;
@@ -15,6 +16,26 @@ public class AdminAgent extends OfficeAgent {
 
     public AdminAgent(OfficeContext context, String agentId, String siteName) {
         super(context, agentId, AgentType.ADMINISTRADOR, siteName, OfficeLayout.ADMIN_DESK);
+    }
+
+    @Override
+    protected String getIdleSpritePath() {
+        return SpriteCatalog.ADMIN_IDLE;
+    }
+
+    @Override
+    protected String getWalkSpritePath(boolean altFrame) {
+        return altFrame ? SpriteCatalog.ADMIN_WALK1 : SpriteCatalog.ADMIN_WALK2;
+    }
+
+    @Override
+    protected String resolveSpriteForState(BpmnState state) {
+        return switch (state) {
+            case ELABORANDO_COMPROBANTE, NOTIFICANDO_CLIENTE -> SpriteCatalog.ADMIN_WORK;
+            case ESPERANDO_IMPRESORA_B2, IMPRIMIENDO_B2 -> SpriteCatalog.ADMIN_PRINT;
+            case ESPERANDO_DESCANSO_B7, EN_DESCANSO_B7 -> SpriteCatalog.ADMIN_REST;
+            default -> SpriteCatalog.ADMIN_IDLE;
+        };
     }
 
     @Override
