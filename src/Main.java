@@ -1,18 +1,46 @@
-
-import base.Server;
-import base.Window;
+import UI.VentanaCalle;
+import UI.VentanaSimulador;
+import simulacion.distribucion.EnlaceCalle;
+import simulacion.distribucion.EnlaceOficina;
+import base.Client;
+import base.Site;
 
 import javax.swing.SwingUtilities;
 
 public class Main {
-
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            Window window = new Window();
+        String modo = args.length > 0 ? args[0] : "oficina";
+        String host = args.length > 1 ? args[1] : "localhost";
+        int puerto = args.length > 2 ? Integer.parseInt(args[2]) : 5000;
 
-            Server server = new Server(5000, window);
+        if (modo.equalsIgnoreCase("oficina")) {
+            EnlaceOficina enlace = new EnlaceOficina(host, puerto);
 
-            new Thread(server::start).start();
-        });
+            Client conexion = new Client(
+                    host, puerto, Site.OFFICE, enlace
+            );
+
+            enlace.setConexion(conexion);
+            conexion.start();
+
+            SwingUtilities.invokeLater(() -> new VentanaSimulador(enlace));
+
+        } else if (modo.equalsIgnoreCase("calle")) {
+            EnlaceCalle enlace = new EnlaceCalle();
+
+            Client conexion = new Client(
+                    host, puerto, Site.STREET, enlace
+            );
+
+            enlace.setConexion(conexion);
+            conexion.start();
+
+            SwingUtilities.invokeLater(() -> new VentanaCalle(enlace));
+
+        } else {
+            throw new IllegalArgumentException(
+                    "Usa oficina o calle, seguido del host y puerto"
+            );
+        }
     }
 }
