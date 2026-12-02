@@ -30,12 +30,4 @@ java src/base/Server.java 5000
 2. Then click `Ok`
 3. Then click `Iniciar`
 
-### Tutorial
-
-<figure class="video_container">
-  <iframe src="Tutorial%20de%20como%20ejecutar%20el%20proyecto.mp4" frameborder="0" allowfullscreen="true"> 
-</iframe>
-</figure>
-
-<video src="Tutorial%20de%20como%20ejecutar%20el%20proyecto.mp4" width="960" height="540" controls></video>
-
+### [Tutorial](https://drive.google.com/file/d/1kGBia4Jr7-laLakpS1BrlKqaMHdkv3cK/view?usp=sharing)
