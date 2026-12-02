@@ -32,6 +32,10 @@ java src/base/Server.java 5000
 
 ### Tutorial
 
-<video src="tutorial.mp4" width="960" height="540" controls></video>
+<figure class="video_container">
+  <iframe src="Tutorial%20de%20como%20ejecutar%20el%20proyecto.mp4" frameborder="0" allowfullscreen="true"> 
+</iframe>
+</figure>
 
-[Ver tutorial de cómo ejecutar el proyecto](Tutorial%20de%20como%20ejecutar%20el%20proyecto.mp4)
+<video src="Tutorial%20de%20como%20ejecutar%20el%20proyecto.mp4" width="960" height="540" controls></video>
+
