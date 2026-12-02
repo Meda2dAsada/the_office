@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.distribucion;
 
 import agentes.ClienteCalle;
 import base.*;

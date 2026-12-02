@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.negocio;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;

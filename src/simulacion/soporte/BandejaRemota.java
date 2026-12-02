@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.soporte;
 
 import agentes.AgenteOficina;
 

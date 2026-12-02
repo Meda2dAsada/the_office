@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.negocio;
 
 public class Cotizacion {
     private final Pedido pedido;

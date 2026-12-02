@@ -1,7 +1,12 @@
 package agentes;
 
-import agentes.AgenteOficina;
 import simulacion.*;
+import simulacion.bandejas.BandejaResultados;
+import simulacion.negocio.AtencionFinal;
+import simulacion.negocio.Comprobante;
+import simulacion.negocio.ResultadoRevision;
+import simulacion.recursos.Impresora;
+import simulacion.recursos.ZonaDescanso;
 
 import java.io.IOException;
 import java.util.function.Consumer;

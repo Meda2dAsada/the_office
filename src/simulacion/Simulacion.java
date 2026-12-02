@@ -1,6 +1,16 @@
 package simulacion;
 
 import agentes.*;
+import simulacion.bandejas.BandejaResultados;
+import simulacion.bandejas.BandejaRevision;
+import simulacion.bandejas.BandejaSolicitudes;
+import simulacion.distribucion.EnlaceOficina;
+import simulacion.recepcion.Recepcion;
+import simulacion.recepcion.Solicitud;
+import simulacion.recursos.Impresora;
+import simulacion.recursos.ZonaDescanso;
+import simulacion.soporte.BandejaRemota;
+
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.io.IOException;
 import java.util.*;

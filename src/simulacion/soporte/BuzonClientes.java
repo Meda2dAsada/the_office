@@ -1,4 +1,7 @@
-package simulacion;
+package simulacion.soporte;
+
+import simulacion.negocio.AtencionFinal;
+import simulacion.negocio.Pedido;
 
 import java.util.HashMap;
 import java.util.Map;

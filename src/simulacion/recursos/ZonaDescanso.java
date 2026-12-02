@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.recursos;
 
 import agentes.AgenteOficina;
 import java.util.concurrent.Semaphore;

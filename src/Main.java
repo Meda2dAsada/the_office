@@ -1,7 +1,7 @@
 import UI.VentanaCalle;
 import UI.VentanaSimulador;
-import simulacion.EnlaceCalle;
-import simulacion.EnlaceOficina;
+import simulacion.distribucion.EnlaceCalle;
+import simulacion.distribucion.EnlaceOficina;
 import base.Client;
 import base.Site;
 

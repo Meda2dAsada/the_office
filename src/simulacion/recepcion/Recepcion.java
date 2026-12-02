@@ -1,6 +1,7 @@
-package simulacion;
+package simulacion.recepcion;
 
 import agentes.AgenteOficina;
+
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;

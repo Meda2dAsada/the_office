@@ -1,4 +1,6 @@
-package simulacion;
+package simulacion.soporte;
+
+import simulacion.negocio.AtencionFinal;
 
 import java.util.function.Consumer;
 import java.util.*;

@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.negocio;
 
 import java.util.*;
 

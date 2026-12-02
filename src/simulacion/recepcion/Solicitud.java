@@ -1,6 +1,8 @@
-package simulacion;
+package simulacion.recepcion;
 
 import agentes.AgenteOficina;
+import simulacion.negocio.ArticuloPedido;
+import simulacion.negocio.Pedido;
 
 import java.awt.Point;
 

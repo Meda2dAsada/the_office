@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.soporte;
 
 import java.io.*;
 import java.net.*;

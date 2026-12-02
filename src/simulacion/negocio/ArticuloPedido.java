@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.negocio;
 
 public class ArticuloPedido {
     private final String producto;

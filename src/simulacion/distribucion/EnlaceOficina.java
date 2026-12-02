@@ -1,7 +1,12 @@
-package simulacion;
+package simulacion.distribucion;
 
 import agentes.ClienteOficina;
 import base.*;
+import simulacion.Parametros;
+import simulacion.Simulacion;
+import simulacion.recepcion.Solicitud;
+import simulacion.negocio.Pedido;
+
 import java.util.*;
 
 public class EnlaceOficina implements SiteListener {

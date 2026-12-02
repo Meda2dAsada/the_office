@@ -1,6 +1,10 @@
-package simulacion;
+package simulacion.bandejas;
 
 import agentes.AgenteOficina;
+import simulacion.negocio.AtencionFinal;
+import simulacion.soporte.BandejaRemota;
+import simulacion.negocio.Pedido;
+import simulacion.negocio.ResultadoRevision;
 
 import java.io.IOException;
 import java.util.*;

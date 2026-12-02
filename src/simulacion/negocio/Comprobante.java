@@ -1,4 +1,8 @@
-package simulacion;
+package simulacion.negocio;
+
+import simulacion.negocio.ArticuloPedido;
+import simulacion.negocio.Cotizacion;
+import simulacion.negocio.Pedido;
 
 import java.util.Locale;
 

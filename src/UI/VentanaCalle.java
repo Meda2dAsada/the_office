@@ -2,7 +2,7 @@ package UI;
 
 import agentes.ClienteCalle;
 import base.Client;
-import simulacion.EnlaceCalle;
+import simulacion.distribucion.EnlaceCalle;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

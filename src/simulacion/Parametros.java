@@ -21,15 +21,9 @@ public class Parametros {
     private final int supervisores, administradores, limiteUnidades;
     private final int[] tiempos, capacidades;
 
-    public Parametros(int clientes, int recepcionistas, int vendedores,
-                      int supervisores, int administradores,
-                      int limiteUnidades, int[] tiempos, int[] capacidades) {
+    public Parametros(int clientes, int recepcionistas, int vendedores, int supervisores, int administradores, int limiteUnidades, int[] tiempos, int[] capacidades) {
 
-        if (clientes < 1 || clientes > 100
-                || recepcionistas < 1 || recepcionistas > 10
-                || vendedores < 1 || vendedores > 10
-                || supervisores < 1 || supervisores > 10
-                || administradores < 1 || administradores > 10) {
+        if (clientes < 1 || clientes > 100 || recepcionistas < 1 || recepcionistas > 10 || vendedores < 1 || vendedores > 10 || supervisores < 1 || supervisores > 10 || administradores < 1 || administradores > 10) {
             throw new IllegalArgumentException("Cantidades de agentes no validas");
         }
 

@@ -1,4 +1,4 @@
-package simulacion;
+package simulacion.negocio;
 
 public class ResultadoRevision {
     private final Cotizacion cotizacion;

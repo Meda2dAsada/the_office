@@ -2,6 +2,7 @@ package UI;
 
 import base.Client;
 import simulacion.*;
+import simulacion.distribucion.EnlaceOficina;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

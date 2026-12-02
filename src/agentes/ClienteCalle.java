@@ -3,7 +3,7 @@ package agentes;
 import base.Client;
 import base.OutgoingTransfer;
 import base.Site;
-import simulacion.Solicitud;
+import simulacion.recepcion.Solicitud;
 import java.util.List;
 
 public class ClienteCalle extends AgenteOficina {

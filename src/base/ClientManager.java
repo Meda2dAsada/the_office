@@ -3,7 +3,7 @@ package base;
 import java.io.IOException;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
-import simulacion.BandejaPedidos;
+import simulacion.soporte.BandejaPedidos;
 
 public class ClientManager extends Thread {
 

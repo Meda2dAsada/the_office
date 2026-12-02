@@ -3,6 +3,8 @@ package UI;
 import agentes.AgenteOficina;
 import agentes.ClienteOficina;
 import simulacion.*;
+import simulacion.negocio.AtencionFinal;
+import simulacion.recepcion.Solicitud;
 
 import javax.swing.*;
 import java.awt.*;

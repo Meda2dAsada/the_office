@@ -1,6 +1,11 @@
 package agentes;
 
 import simulacion.*;
+import simulacion.bandejas.BandejaResultados;
+import simulacion.negocio.AtencionFinal;
+import simulacion.recepcion.Recepcion;
+import simulacion.recepcion.Solicitud;
+
 import java.awt.Point;
 import java.io.IOException;
 import java.util.function.Consumer;

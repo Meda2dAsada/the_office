@@ -1,6 +1,8 @@
-package simulacion;
+package simulacion.bandejas;
 
 import agentes.AgenteOficina;
+import simulacion.soporte.BandejaRemota;
+import simulacion.negocio.Cotizacion;
 
 import java.io.IOException;
 
