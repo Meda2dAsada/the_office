@@ -34,4 +34,4 @@ java src/base/Server.java 5000
 
 <video src="tutorial.mp4" width="960" height="540" controls></video>
 
-[Ver video explicativo del proyecto](Video%20explicativo%20del%20Proyecto.mp4)
+[Ver tutorial de cómo ejecutar el proyecto](Tutorial%20de%20como%20ejecutar%20el%20proyecto.mp4)
