@@ -30,4 +30,6 @@ java src/base/Server.java 5000
 2. Then click `Ok`
 3. Then click `Iniciar`
 
-### [Tutorial](https://drive.google.com/file/d/1kGBia4Jr7-laLakpS1BrlKqaMHdkv3cK/view?usp=sharing)
+
+### [Tutorial](https://drive.google.com/file/d/19W7PHX4YlGOB9mjdbkAeQrbmL9laoxY_/view?usp=sharing)
+### [Explicative video](https://drive.google.com/file/d/1kGBia4Jr7-laLakpS1BrlKqaMHdkv3cK/view?usp=sharing)
